@@ -1,4 +1,4 @@
-import { HTTPClient } from "./Client";
+import { HTTPClient } from "./client";
 
 const LoginAPI = {
     async loginAsync(email, senha) {

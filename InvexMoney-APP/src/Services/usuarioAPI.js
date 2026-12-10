@@ -1,4 +1,4 @@
-import { HTTPClient } from "./Client";
+import { HTTPClient } from "./client";
 
 const UsuarioAPI = {
     async cadastrarAsync(nome, email, senha) {

@@ -40,7 +40,13 @@ public class RelatorioApplication : IRelatorioApplication
         var ativos = await _brapiService.ObterAtivosAsync(100);
         var resumoAtivos = JsonSerializer.Serialize(ativos.Take(10));
 
-        var prompt = $"Gere um relatório análitico resumido da situação do mercado da bolsa de valores com base nestes ativos principais: {resumoAtivos}. Dê destaque ao comportamento geral do mercado hoje.";
+        var prompt = $"""
+Você é um analista do mercado financeiro brasileiro.
+Com base nestes ativos: {resumoAtivos}
+Escreva uma análise do comportamento do mercado hoje em pelo menos 3 parágrafos curtos,
+em texto corrido (sem títulos, listas, tabelas ou markdown), separados por uma linha em branco.
+Não recomende compra, venda ou alocação de ativos.
+""";
         var respostaIa = await _aIService.GetAiResponse(prompt);
 
         var novoRelatorio = new Relatorio

@@ -1,0 +1,40 @@
+.pagina_fundo {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    box-sizing: border-box;
+
+    color: #fff;
+
+    background-image: url('../../assets/Home-InvexMoney.png');
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-attachment: fixed;
+}
+
+.pagina_conteudo {
+    width: 100%;
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 30px;
+    box-sizing: border-box;
+}
+
+.titulo_pagina {
+    margin: 0 0 16px;
+    font-size: 24px;
+}
+
+.pagina_fundo :global(.card) {
+    background-color: rgba(8, 20, 45, 0.72);
+    border-color: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    backdrop-filter: blur(6px);
+}
+
+@media (max-width: 768px) {
+    .pagina_conteudo {
+        padding: 20px;
+    }
+}

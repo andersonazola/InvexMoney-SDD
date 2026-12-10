@@ -39,7 +39,7 @@ public class AIService : IAIService
         {
             model = modelo,
             temperature = 0.3,
-            max_tokens = 1000,
+            max_tokens = 2000,
             messages = new[]
             {
                 new {role = "user", content = prompt}

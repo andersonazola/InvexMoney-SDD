@@ -59,6 +59,7 @@ public class UsuarioRepository : BaseRepository, IUsuarioRepository
         return res.ToList();
     }
 
+
     public async Task<Usuario?> ObterPorEmail(string email)
     {
         const string sql = "sp_ObterUsuarioPorEmail";

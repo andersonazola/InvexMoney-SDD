@@ -27,7 +27,7 @@ public class BancoCentralService : IBancoCentralService
 
             foreach (var i in indices)
             {
-                //Banco central mando com . como separado e o windows separa decimal com , 
+                //Banco central manda com . como separado e o windows separa decimal com , 
                 var valorFormatado = i.Valor.Replace('.', ',');
                 valores.Add(decimal.Parse(valorFormatado));
             }

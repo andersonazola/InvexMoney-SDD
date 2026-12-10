@@ -1,0 +1,74 @@
+.secao_relatorio {
+    margin-bottom: 20px;
+}
+
+.cabecalho_relatorio {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.titulo_relatorio {
+    margin: 0;
+    font-size: 20px;
+}
+
+.botoes_relatorio {
+    display: flex;
+    gap: 8px;
+}
+
+.spinner {
+    margin-right: 8px;
+}
+
+.corpo_analise {
+    padding: 16px 18px;
+}
+
+.texto_analise {
+    margin: 0 0 12px;
+    font-size: 15px;
+    line-height: 1.6;
+    white-space: pre-line;
+}
+
+.sem_relatorio {
+    margin: 0;
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.secao_relatorio .aviso {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+}
+
+.horario_relatorio {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+@media (max-width: 768px) {
+    .cabecalho_relatorio {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+}
+
+/* "Baixar PDF": esconde os botões (os cards já voltam ao branco pela regra da Home) */
+@media print {
+    .botoes_relatorio {
+        display: none;
+    }
+
+    .sem_relatorio,
+    .horario_relatorio {
+        color: #6c757d;
+    }
+}

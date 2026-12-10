@@ -1,0 +1,134 @@
+.topbar_conteudo {
+    background-color: #001b3d; 
+
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: max(10vh, 56px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 0 16px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.445);
+    box-sizing: border-box;
+    z-index: 100;
+}
+
+.area_esquerda {
+    display: flex;
+    align-items: center;
+}
+
+.marca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+}
+
+.logo {
+    height: 34px;
+    width: auto;
+    display: block;
+}
+
+.nome_marca {
+    font-size: 20px;
+    letter-spacing: 0.5px;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.nome_invex {
+    color: #369ff6;
+    font-weight: 700;
+}
+.nome_money {
+    color: #a6a6a6;
+    font-weight: 400;
+}
+
+.menu_topo {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
+
+.link_menu {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 6px 2px;
+    color: rgba(255, 255, 255, 0.7);
+    text-decoration: none;
+    font-size: 16px;
+    border-bottom: 2px solid transparent;
+}
+
+.link_menu:hover {
+    color: white;
+}
+
+.link_menu_ativo {
+    color: white;
+    border-bottom-color: #f08830;
+}
+
+.area_usuario {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.nome_usuario {
+    color: white;
+    font-size: 15px;
+}
+
+.botao_deslogar {
+    text-decoration: none;
+    color: white;
+    font-size: 26px;
+
+    display: flex;
+    align-items: center;
+}
+
+.botao_deslogar:hover {
+    color: #f08830;
+}
+
+.pagina_conteudo {
+    padding-top: max(10vh, 56px);
+    box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+    .topbar_conteudo {
+        padding: 0 12px;
+    }
+
+    .nome_marca,
+    .nome_usuario,
+    .texto_link {
+        display: none;
+    }
+}
+
+@media print {
+    .topbar_conteudo {
+        display: none;
+    }
+
+    .pagina_conteudo {
+        padding-top: 0;
+    }
+}
