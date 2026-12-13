@@ -34,16 +34,19 @@ builder.Services.AddScoped<IUsuarioApplication, UsuarioApplication>();
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 
 // Add servico BrapiDev
-builder.Services.AddScoped<IBrapiService, BrapiService>();
+builder.Services.AddHttpClient<IBrapiService, BrapiService>();
 
 //Add servico Banco Central
 builder.Services.AddHttpClient<IBancoCentralService, BancoCentralService>();
+
+// Add servico de Mercado e cache em memoria
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<IMercadoApplication, MercadoApplication>();
 
 //Add sevice IA
 builder.Services.AddScoped<IAIService, AIService>();
 builder.Services.AddScoped<IRelatorioApplication, RelatorioApplication>();
 builder.Services.AddScoped<IRelatorioReposirory, RelatorioRepository>();
-builder.Services.AddSingleton(TimeProvider.System);
 
 builder.Services.AddControllers();
 
