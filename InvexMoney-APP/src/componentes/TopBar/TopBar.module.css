@@ -1,18 +1,19 @@
 .topbar_conteudo {
-    background-color: #001b3d; 
+    background-color: rgba(8, 16, 28, 0.94);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(10px);
 
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
 
-    height: max(10vh, 56px);
+    height: 60px;
     display: flex;
     justify-content: space-between;
     align-items: center;
 
-    padding: 0 16px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.445);
+    padding: 0 24px;
     box-sizing: border-box;
     z-index: 100;
 }
@@ -30,25 +31,26 @@
 }
 
 .logo {
-    height: 34px;
+    height: 32px;
     width: auto;
     display: block;
 }
 
 .nome_marca {
-    font-size: 20px;
-    letter-spacing: 0.5px;
+    font-size: 18px;
+    letter-spacing: 0.6px;
     line-height: 1;
     white-space: nowrap;
 }
 
 .nome_invex {
-    color: #369ff6;
+    color: #38bdf8;
     font-weight: 700;
 }
+
 .nome_money {
-    color: #a6a6a6;
-    font-weight: 400;
+    color: #94a3b8;
+    font-weight: 500;
 }
 
 .menu_topo {
@@ -58,7 +60,7 @@
 
     display: flex;
     align-items: center;
-    gap: 28px;
+    gap: 8px;
 }
 
 .link_menu {
@@ -66,48 +68,91 @@
     align-items: center;
     gap: 8px;
 
-    padding: 6px 2px;
-    color: rgba(255, 255, 255, 0.7);
+    padding: 7px 14px;
+    border-radius: 10px;
+    color: #94a3b8;
     text-decoration: none;
-    font-size: 16px;
-    border-bottom: 2px solid transparent;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .link_menu:hover {
-    color: white;
+    color: #f8fafc;
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+.link_menu:focus-visible,
+.botao_deslogar:focus-visible,
+.marca:focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 2px;
 }
 
 .link_menu_ativo {
-    color: white;
-    border-bottom-color: #f08830;
+    color: #f8fafc;
+    background-color: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.25);
 }
 
 .area_usuario {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
+}
+
+.info_usuario {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.2;
 }
 
 .nome_usuario {
-    color: white;
-    font-size: 15px;
+    color: #f8fafc;
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+.subtitulo_usuario {
+    color: #64748b;
+    font-size: 11px;
+}
+
+.avatar_usuario {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background-color: #f59e0b;
+    color: #0b1120;
+    font-size: 12.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
 }
 
 .botao_deslogar {
     text-decoration: none;
-    color: white;
-    font-size: 26px;
+    color: #94a3b8;
+    font-size: 20px;
+    padding: 6px;
+    border-radius: 8px;
 
     display: flex;
     align-items: center;
+    transition: color 0.15s ease, background-color 0.15s ease;
 }
 
 .botao_deslogar:hover {
-    color: #f08830;
+    color: #f8fafc;
+    background-color: rgba(255, 255, 255, 0.08);
 }
 
 .pagina_conteudo {
-    padding-top: max(10vh, 56px);
+    padding-top: 60px;
     box-sizing: border-box;
 }
 
@@ -117,9 +162,13 @@
     }
 
     .nome_marca,
-    .nome_usuario,
+    .info_usuario,
     .texto_link {
         display: none;
+    }
+
+    .menu_topo {
+        gap: 4px;
     }
 }
 

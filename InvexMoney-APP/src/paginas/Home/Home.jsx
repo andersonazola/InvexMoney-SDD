@@ -1,79 +1,252 @@
-import { useEffect, useState } from "react";
-import { Modal, Spinner } from "react-bootstrap";
-import mercadoAPI from "../../Services/MercadoApi";
-import { moeda, percentual } from "../../Services/formatadores";
-import { Topbar } from "../../componentes/Topbar/Topbar";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Modal } from "react-bootstrap";
+import { FiClock, FiRefreshCw, FiTrendingDown, FiTrendingUp, FiX } from "react-icons/fi";
+import mercadoAPI from "../../Services/mercadoApi";
+import { dataCurtaIso, dataPorExtenso, horaLocal, moeda, percentual } from "../../Services/formatadores";
+import { Topbar } from "../../componentes/TopBar/Topbar";
+import { FaixaCotacoes } from "../../componentes/FaixaCotacoes/FaixaCotacoes";
+import { BuscaAtivo } from "../../componentes/BuscaAtivo/BuscaAtivo";
 import { Indicadores } from "../../componentes/Indicadores/Indicadores";
 import { Relatorio } from "../../componentes/Relatorio/Relatorio";
 import { ListaDestaques } from "../../componentes/Destaques/Destaques";
 import style from "./Home.module.css";
 
-const Intervalo = 5 * 60 * 1000; // 5 minutos
+const INTERVALO_MS = 5 * 60 * 1000; // 5 minutos
 
 export function Home() {
     const [destaques, setDestaques] = useState(null);
+    const [carregando, setCarregando] = useState(true);
+    const [erroInicial, setErroInicial] = useState(false);
+    const [desatualizado, setDesatualizado] = useState(false);
+    const [atualizadoEm, setAtualizadoEm] = useState(null);
     const [selecionado, setSelecionado] = useState(null);
+    const ultimoFocoRef = useRef(null);
+
+    const buscarDestaques = useCallback(async () => {
+        try {
+            const resposta = await mercadoAPI.destaques();
+            setDestaques(resposta.data);
+            setAtualizadoEm(new Date());
+            setErroInicial(false);
+            setDesatualizado(false);
+        } catch {
+            setDestaques((anterior) => {
+                if (anterior) {
+                    setDesatualizado(true);
+                } else {
+                    setErroInicial(true);
+                }
+                return anterior;
+            });
+        } finally {
+            setCarregando(false);
+        }
+    }, []);
 
     useEffect(() => {
-        async function carregar() {
-            try {
-                const r = await mercadoAPI.destaques();
-                setDestaques(r.data);
-            } catch {
-                // mantém os últimos dados na tela
-            }
-        }
+        const idInicial = setTimeout(() => buscarDestaques(), 0);
+        const idIntervalo = setInterval(() => buscarDestaques(), INTERVALO_MS);
+        return () => {
+            clearTimeout(idInicial);
+            clearInterval(idIntervalo);
+        };
+    }, [buscarDestaques]);
 
-        carregar();
-        const id = setInterval(carregar, Intervalo);
-        return () => clearInterval(id);
-    }, []);
+    function tentarNovamente() {
+        setCarregando(true);
+        setErroInicial(false);
+        buscarDestaques();
+    }
+
+    function abrirDetalhe(ativo) {
+        ultimoFocoRef.current = document.activeElement;
+        setSelecionado(ativo);
+    }
+
+    function fecharDetalhe() {
+        setSelecionado(null);
+        // Garante retorno do foco ao item que abriu o painel (acessibilidade)
+        requestAnimationFrame(() => {
+            if (ultimoFocoRef.current && typeof ultimoFocoRef.current.focus === "function") {
+                ultimoFocoRef.current.focus();
+            }
+        });
+    }
+
+    const dataHoje = dataPorExtenso();
+    const pregaoAberto = destaques?.pregaoAberto ?? false;
+    const dataFechamento = dataCurtaIso(destaques?.dataReferencia);
+    const rotuloPeriodo = pregaoAberto ? "Hoje" : dataFechamento ? `Fechamento ${dataFechamento}` : "Fechamento";
+
+    const variacaoSelecionado = Number(selecionado?.variacao) || 0;
+    const selecionadoAlta = variacaoSelecionado > 0;
+    const selecionadoQueda = variacaoSelecionado < 0;
 
     return (
         <>
             <div className={style.pagina_fundo} data-bs-theme="dark">
                 <Topbar>
-                    <div className={style.pagina_conteudo}>
+                    <FaixaCotacoes
+                        ativos={destaques?.faixaCotacoes ?? []}
+                        pregaoAberto={pregaoAberto}
+                        carregando={carregando}
+                        onSelecionar={abrirDetalhe}
+                    />
+
+                    <main className={style.pagina_conteudo}>
+                        <div className={style.cabecalho_pagina}>
+                            <div>
+                                <p className={style.data_topo}>{dataHoje}</p>
+                                <div className={style.linha_titulo}>
+                                    <h1 className={style.titulo_pagina}>Mercado</h1>
+                                    {destaques && !pregaoAberto && dataFechamento && (
+                                        <span className={style.selo_fechamento} role="status">
+                                            <FiClock aria-hidden="true" />
+                                            Fechamento de {dataFechamento}
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+
+                            <BuscaAtivo onSelecionar={abrirDetalhe} />
+                        </div>
+
                         <Indicadores />
                         <Relatorio />
 
-                        {!destaques ? (
-                            <div className={style.carregando}>
-                                <Spinner />
+                        {desatualizado && atualizadoEm && (
+                            <div className={style.aviso_desatualizado} role="status">
+                                Rankings desatualizados · última atualização às {horaLocal(atualizadoEm)}
+                            </div>
+                        )}
+
+                        {carregando ? (
+                            <div className={style.listas_destaques} aria-label="Carregando maiores altas e quedas">
+                                {[0, 1].map((idx) => (
+                                    <div key={idx} className={style.esqueleto_ranking}>
+                                        <div className={style.esqueleto_cabecalho} />
+                                        {[0, 1, 2, 3, 4].map((linha) => (
+                                            <div key={linha} className={style.esqueleto_item} />
+                                        ))}
+                                    </div>
+                                ))}
+                            </div>
+                        ) : erroInicial ? (
+                            <div className={style.erro_rankings} role="alert">
+                                <span>Não foi possível carregar os destaques do mercado.</span>
+                                <button
+                                    type="button"
+                                    className={style.botao_tentar}
+                                    onClick={tentarNovamente}
+                                >
+                                    <FiRefreshCw aria-hidden="true" />
+                                    Tentar novamente
+                                </button>
                             </div>
                         ) : (
                             <>
                                 <div className={style.listas_destaques}>
                                     <ListaDestaques
                                         titulo="Maiores altas"
-                                        ativos={destaques.maioresAltas}
-                                        onSelecionar={setSelecionado}
+                                        tipo="alta"
+                                        rotuloPeriodo={rotuloPeriodo}
+                                        ativos={destaques?.maioresAltas ?? []}
+                                        onSelecionar={abrirDetalhe}
                                     />
                                     <ListaDestaques
                                         titulo="Maiores quedas"
-                                        ativos={destaques.maioresQuedas}
-                                        onSelecionar={setSelecionado}
+                                        tipo="queda"
+                                        rotuloPeriodo={rotuloPeriodo}
+                                        ativos={destaques?.maioresQuedas ?? []}
+                                        onSelecionar={abrirDetalhe}
                                     />
                                 </div>
-                                <p className={style.resumo_mercado}>
-                                    {destaques.ativoSubindo} ativos em alta · {destaques.aitvoCaindo} em queda
-                                </p>
+
+                                <div className={style.resumo_mercado}>
+                                    <span className={style.item_resumo}>
+                                        <span className={`${style.ponto_resumo} ${style.ponto_alta}`} aria-hidden="true" />
+                                        {destaques?.ativosSubindo ?? 0} em alta
+                                    </span>
+                                    <span className={style.item_resumo}>
+                                        <span className={`${style.ponto_resumo} ${style.ponto_queda}`} aria-hidden="true" />
+                                        {destaques?.ativosCaindo ?? 0} em queda
+                                    </span>
+                                </div>
                             </>
                         )}
-                    </div>
+                    </main>
                 </Topbar>
             </div>
 
-            <Modal show={!!selecionado} onHide={() => setSelecionado(null)} centered>
-                <Modal.Header closeButton>
-                    <Modal.Title>{selecionado?.ticker}</Modal.Title>
-                </Modal.Header>
-                <Modal.Body className={style.modal_corpo}>
-                    <p><strong>{selecionado?.nome}</strong></p>
-                    <p>Setor: {selecionado?.setor || "—"}</p>
-                    <p>Preço: {selecionado && moeda(selecionado.preco)}</p>
-                    <p>Variação: {selecionado && percentual(selecionado.variacao)}</p>
-                </Modal.Body>
+            <Modal
+                show={!!selecionado}
+                onHide={fecharDetalhe}
+                centered
+                contentClassName={style.modal_conteudo}
+            >
+                <div className={style.modal_cabecalho}>
+                    <div>
+                        <h2 className={style.modal_ticker}>{selecionado?.ticker}</h2>
+                        <p className={style.modal_nome}>{selecionado?.nome}</p>
+                    </div>
+                    <button
+                        type="button"
+                        className={style.modal_fechar}
+                        onClick={fecharDetalhe}
+                        aria-label="Fechar detalhes do ativo"
+                    >
+                        <FiX aria-hidden="true" />
+                    </button>
+                </div>
+
+                <div className={style.modal_corpo}>
+                    <div className={style.modal_preco_box}>
+                        <div>
+                            <p className={style.modal_rotulo}>Preço atual</p>
+                            <p className={style.modal_preco}>
+                                {selecionado ? moeda(selecionado.preco) : "—"}
+                            </p>
+                        </div>
+
+                        {selecionado && (
+                            <span
+                                className={`${style.modal_pilula} ${
+                                    selecionadoAlta
+                                        ? style.pilula_alta
+                                        : selecionadoQueda
+                                            ? style.pilula_queda
+                                            : style.pilula_neutra
+                                }`}
+                            >
+                                {selecionadoAlta && <FiTrendingUp aria-hidden="true" />}
+                                {selecionadoQueda && <FiTrendingDown aria-hidden="true" />}
+                                {percentual(variacaoSelecionado)}
+                            </span>
+                        )}
+                    </div>
+
+                    <div className={style.modal_grade}>
+                        <div className={style.modal_subcard}>
+                            <p className={style.modal_rotulo}>Setor</p>
+                            <p className={style.modal_subvalor}>{selecionado?.setor || "—"}</p>
+                        </div>
+
+                        <div className={style.modal_subcard}>
+                            <p className={style.modal_rotulo}>Variação do dia</p>
+                            <p
+                                className={`${style.modal_subvalor_mono} ${
+                                    selecionadoAlta
+                                        ? style.texto_alta
+                                        : selecionadoQueda
+                                            ? style.texto_queda
+                                            : style.texto_neutro
+                                }`}
+                            >
+                                {selecionado ? percentual(variacaoSelecionado) : "—"}
+                            </p>
+                        </div>
+                    </div>
+                </div>
             </Modal>
         </>
     );

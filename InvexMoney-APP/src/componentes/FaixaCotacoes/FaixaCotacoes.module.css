@@ -1,0 +1,146 @@
+.faixa {
+    display: flex;
+    align-items: center;
+    height: 38px;
+    background-color: rgba(10, 18, 32, 0.92);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    overflow: hidden;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+}
+
+.selo_b3 {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 16px;
+    height: 100%;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    color: #cbd5e1;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    flex-shrink: 0;
+    background-color: rgba(8, 16, 28, 0.95);
+    z-index: 2;
+}
+
+.ponto {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    display: inline-block;
+}
+
+.ponto_aberto {
+    background-color: #22c55e;
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+}
+
+.ponto_fechado {
+    background-color: #ef4444;
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
+}
+
+.ponto_neutro {
+    background-color: #64748b;
+}
+
+.trilho_viewport {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+}
+
+.trilho {
+    display: inline-flex;
+    align-items: center;
+    gap: 24px;
+    padding-left: 24px;
+    white-space: nowrap;
+    animation: rolarCotacoes 45s linear infinite;
+}
+
+.faixa:hover .trilho,
+.faixa:focus-within .trilho {
+    animation-play-state: paused;
+}
+
+@keyframes rolarCotacoes {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+.item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: transparent;
+    border: 0;
+    padding: 4px 6px;
+    border-radius: 6px;
+    color: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.item:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+.item:focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 1px;
+}
+
+.ticker {
+    color: #f8fafc;
+    font-weight: 700;
+}
+
+.preco {
+    color: #94a3b8;
+}
+
+.variacao {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-weight: 600;
+}
+
+.var_alta {
+    color: #22c55e;
+}
+
+.var_queda {
+    color: #ef4444;
+}
+
+.var_neutra {
+    color: #94a3b8;
+}
+
+.esqueleto_linha {
+    height: 12px;
+    width: 60%;
+    margin-left: 16px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 25%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.05) 75%);
+    background-size: 200% 100%;
+    animation: pulsoEsqueleto 1.5s infinite;
+}
+
+@keyframes pulsoEsqueleto {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+@media print {
+    .faixa {
+        display: none;
+    }
+}

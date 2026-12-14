@@ -3,132 +3,381 @@
     min-height: 100vh;
     min-height: 100dvh;
     box-sizing: border-box;
-
-    color: #fff;
-
-    background-image: url('../../assets/Home-InvexMoney.png');
-    background-size: cover;
-    background-repeat: no-repeat;
-    background-position: center;
-    background-attachment: fixed;
+    color: #f8fafc;
+    background: radial-gradient(circle at top center, #0e1e36 0%, #07101d 55%, #050a14 100%);
+    overflow-x: hidden;
 }
 
 .pagina_conteudo {
     width: 100%;
     max-width: 1140px;
     margin: 0 auto;
-    padding: 30px;
+    padding: 28px 24px 44px;
     box-sizing: border-box;
 }
 
-.logo {
-    height: 34px;
-    width: auto;
+.cabecalho_pagina {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 22px;
 }
 
-.rotulo_mercado {
+.data_topo {
+    margin: 0 0 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #64748b;
+}
+
+.linha_titulo {
     display: flex;
     align-items: center;
-    gap: 8px;
-
-    color: white;
-    font-size: 16px;
+    gap: 12px;
+    flex-wrap: wrap;
 }
 
-.carregando {
-    text-align: center;
+.titulo_pagina {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: #f8fafc;
+}
+
+.selo_fechamento {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background-color: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    color: #fbbf24;
+    font-size: 12px;
+    font-weight: 500;
 }
 
 .listas_destaques {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
 }
 
 .resumo_mercado {
-    margin-top: 16px;
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.item_resumo {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.ponto_resumo {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    display: inline-block;
+}
+
+.ponto_alta {
+    background-color: #22c55e;
+}
+
+.ponto_queda {
+    background-color: #ef4444;
+}
+
+.aviso_desatualizado {
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background-color: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    color: #fbbf24;
+    font-size: 12.5px;
+}
+
+.erro_rankings {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 20px;
+    border-radius: 14px;
+    background-color: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #fca5a5;
     font-size: 14px;
-    color: rgba(255, 255, 255, 0.6);
+}
+
+.botao_tentar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background-color: rgba(15, 23, 42, 0.9);
+    color: #f8fafc;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.botao_tentar:hover {
+    background-color: rgba(30, 41, 59, 0.95);
+}
+
+.botao_tentar:focus-visible,
+.modal_fechar:focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 2px;
+}
+
+.esqueleto_ranking {
+    background-color: rgba(13, 23, 39, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.esqueleto_cabecalho,
+.esqueleto_item {
+    border-radius: 8px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 25%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.05) 75%);
+    background-size: 200% 100%;
+    animation: pulso 1.5s infinite;
+}
+
+.esqueleto_cabecalho {
+    height: 20px;
+    width: 40%;
+}
+
+.esqueleto_item {
+    height: 44px;
+    width: 100%;
+}
+
+@keyframes pulso {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* Modal de detalhe do ativo */
+.modal_conteudo {
+    background-color: #0e1a2d;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 18px;
+    color: #f8fafc;
+    padding: 22px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.modal_cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.modal_ticker {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 22px;
+    font-weight: 800;
+    color: #f8fafc;
+}
+
+.modal_nome {
+    margin: 3px 0 0;
+    font-size: 13.5px;
+    color: #94a3b8;
+}
+
+.modal_fechar {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    background-color: rgba(56, 189, 248, 0.1);
+    color: #38bdf8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.modal_fechar:hover {
+    background-color: rgba(56, 189, 248, 0.2);
 }
 
 .modal_corpo {
-    & p {
-        margin: 0 0 4px;
-    }
-
-    & p:last-child {
-        margin-bottom: 0;
-    }
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
 }
 
-/* Fundo sombreado atrás dos cards (indicadores, análise da IA e listas) */
-.pagina_fundo :global(.card) {
-    background-color: rgba(8, 20, 45, 0.72);
-    border-color: rgba(255, 255, 255, 0.12);
-    color: #fff;
-    backdrop-filter: blur(6px);
+.modal_preco_box {
+    background-color: rgba(8, 16, 28, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
 }
 
-.pagina_fundo :global(.card-header) {
-    background-color: rgba(255, 255, 255, 0.06);
-    border-bottom-color: rgba(255, 255, 255, 0.12);
+.modal_rotulo {
+    margin: 0 0 4px;
+    font-size: 12px;
+    color: #64748b;
 }
 
-.pagina_fundo :global(.list-group-item) {
-    background-color: transparent;
-    color: #fff;
-    border-color: rgba(255, 255, 255, 0.12);
+.modal_preco {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 28px;
+    font-weight: 800;
+    color: #f8fafc;
+    font-variant-numeric: tabular-nums;
 }
 
-.pagina_fundo :global(.list-group-item-action:hover) {
-    background-color: rgba(255, 255, 255, 0.08);
-    color: #fff;
+.modal_pilula {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.pilula_alta {
+    background-color: rgba(34, 197, 94, 0.16);
+    color: #22c55e;
+}
+
+.pilula_queda {
+    background-color: rgba(239, 68, 68, 0.16);
+    color: #ef4444;
+}
+
+.pilula_neutra {
+    background-color: rgba(148, 163, 184, 0.16);
+    color: #cbd5e1;
+}
+
+.modal_grade {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.modal_subcard {
+    background-color: rgba(8, 16, 28, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 12px 14px;
+}
+
+.modal_subvalor {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #f8fafc;
+}
+
+.modal_subvalor_mono {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.texto_alta {
+    color: #22c55e;
+}
+
+.texto_queda {
+    color: #ef4444;
+}
+
+.texto_neutro {
+    color: #94a3b8;
 }
 
 @media (max-width: 768px) {
     .pagina_conteudo {
-        padding: 20px;
+        padding: 20px 14px 32px;
+    }
+
+    .cabecalho_pagina {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .titulo_pagina {
+        font-size: 26px;
     }
 
     .listas_destaques {
+        grid-template-columns: 1fr;
+    }
+
+    .erro_rankings {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .modal_grade {
         grid-template-columns: 1fr;
     }
 }
 
 @media print {
     .pagina_fundo {
-        background: none;
-        color: #212529;
+        background: #ffffff;
+        color: #111827;
     }
 
-    .pagina_fundo :global(.card) {
-        background-color: #fff;
-        color: #212529;
-        border-color: #dee2e6;
-        backdrop-filter: none;
+    .pagina_conteudo {
+        padding: 0;
+        max-width: none;
     }
 
-    .pagina_fundo :global(.card-header) {
-        background-color: #f8f9fa;
-        border-bottom-color: #dee2e6;
+    .titulo_pagina {
+        color: #111827;
     }
 
-    .pagina_fundo :global(.list-group-item) {
-        color: #212529;
-        border-color: #dee2e6;
+    .data_topo {
+        color: #4b5563;
     }
 
-    .pagina_fundo :global(.text-muted) {
-        color: #6c757d !important;
-    }
-
-    .pagina_fundo :global(.alert) {
-        background-color: #e2e3e5;
-        color: #41464b;
-        border-color: #d3d6d8;
-    }
-
-    .resumo_mercado {
+    .resumo_mercado,
+    .selo_fechamento,
+    .aviso_desatualizado,
+    .erro_rankings {
         display: none;
     }
 }

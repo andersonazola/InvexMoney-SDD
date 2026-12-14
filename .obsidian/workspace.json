@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "docs/demandas/INV-001-Refatoracao-TelaDeMercado/04-planejamento.md",
+                "file": "docs/demandas/INV-001-Refatoracao-TelaDeMercado/06-Testes-realizados.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "04-planejamento"
+              "title": "06-Testes-realizados"
             }
           }
         ]
@@ -187,33 +187,34 @@
   },
   "active": "c9d94fed2186c762",
   "lastOpenFiles": [
+    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/01-entendimento.md",
+    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/INV-001-Historia-de-Usuario.pdf",
+    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/06-Testes-realizados.md",
+    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/05-Plano-de-execucao.md",
+    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/evidencias/navegacao/2026-12-13-rodada-01/imagens/cen07-02-mobile-rankings.png",
+    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/evidencias/navegacao/2026-12-13-rodada-01/imagens/cen07-01-mobile-topo.png",
+    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/evidencias/navegacao/2026-12-13-rodada-01/imagens/cen06-01-modal-ativo.png",
+    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/evidencias/navegacao/2026-12-13-rodada-01/imagens/cen05-02-busca-inexistente.png",
+    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/evidencias/navegacao/2026-12-13-rodada-01/imagens/cen05-01-busca-petr.png",
+    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/evidencias/navegacao/2026-12-13-rodada-01/imagens/cen04-01-rankings-rodape.png",
+    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/evidencias/navegacao/2026-12-13-rodada-01/imagens/cen03-01-ia-expandida.png",
+    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/evidencias/navegacao/2026-12-13-rodada-01/imagens/cen02-01-desktop-topo.png",
+    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/evidencias/navegacao/2026-12-13-rodada-01/imagens/cen01-01-redirect-login.png",
+    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/evidencias/navegacao/2026-12-13-rodada-01/relatorio.html",
+    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/evidencias/navegacao/2026-12-13-rodada-01/imagens",
+    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/evidencias/navegacao/2026-12-13-rodada-01",
+    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/evidencias/navegacao",
+    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/evidencias",
+    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/04-planejamento.md",
     "InvexMoney-API/tests/Invex.Application.Tests/obj/Debug/net8.0/Invex.Application.Tests.csproj.lscache.stamp",
     "InvexMoney-API/tests/Invex.Application.Tests/obj/Debug/net8.0/Invex.Application.Tests.AssemblyInfo.cs",
     "InvexMoney-API/tests/Invex.Application.Tests/obj/Debug/net8.0/Invex.Application.Tests.AssemblyInfoInputs.cache",
     "InvexMoney-API/tests/Invex.Application.Tests/obj/Debug/net8.0/Invex.Application.Tests.GeneratedMSBuildEditorConfig.editorconfig",
-    "InvexMoney-API/tests/Invex.Application.Tests/obj/Debug/net8.0/Invex.Application.Tests.csproj.AssemblyReference.cache",
-    "InvexMoney-API/tests/Invex.Application.Tests/obj/Debug/net8.0/Invex.Application.Tests.GlobalUsings.g.cs",
-    "InvexMoney-API/tests/Invex.Application.Tests/obj/Debug/net8.0/ref",
-    "InvexMoney-API/tests/Invex.Application.Tests/obj/Debug/net8.0/refint",
-    "InvexMoney-API/tests/Invex.Application.Tests/bin/Debug/net8.0",
-    "InvexMoney-API/tests/Invex.Application.Tests/bin/Debug",
-    "InvexMoney-API/tests/Invex.Application.Tests/bin",
     "docs/demandas/INV-001-Refatoracao-TelaDeMercado/03-analise-de-impacto.md",
-    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/04-planejamento.md",
     "docs/demandas/INV-001-Refatoracao-TelaDeMercado/02-exploracao-repositorio.md",
-    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/01-entendimento.md",
     "docs/demandas/INV-001-Refatoracao-TelaDeMercado/prototipo/prototipo-02-rankings.jpg",
-    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/prototipo/prototipo-04-modal-ativo.png",
-    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/prototipo/prototipo-03-rodape.jpg",
-    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/prototipo/prototipo-01-visao-geral.jpg",
     "docs/architecture.md",
-    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/evidencias/prototipo-04-modal-ativo.png",
-    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/evidencias/prototipo-03-rodape.jpg",
-    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/evidencias/prototipo-02-rankings.jpg",
-    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/evidencias/prototipo-01-visao-geral.jpg",
     "docs/backlog.md",
-    "InvexMoney-APP/src/assets/logo.png",
-    "InvexMoney-APP/src/assets/Home-InvexMoney.png",
     "personas/tech-lead.md",
     "personas/react.md",
     "personas/debugger.md",
@@ -230,8 +231,6 @@
     "docs/demandas/_modelo/05-analise-de-impacto.md",
     "docs/demandas/_modelo/03-criterios-de-aceite.md",
     "docs/demandas/_modelo/04-exploracao-repositorio.md",
-    "docs/demandas/_modelo/02-historia-rica.md",
-    "docs/demandas/_modelo/01-entendimento.md",
-    "AGENTS.md"
+    "docs/demandas/_modelo/02-historia-rica.md"
   ]
 }
