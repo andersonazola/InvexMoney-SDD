@@ -3,6 +3,7 @@ using Invex.Application.Dtos.Response;
 using Invex.Application.Interfaces;
 using Invex.Services.Interfaces;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging;
 
 namespace Invex.Application;
 
@@ -19,7 +20,9 @@ public class MercadoApplication : IMercadoApplication
     private const int LimiteBusca = 6;
 
     private const string ChaveCacheAtivos = "mercado_ativos_elegiveis";
+    private const string ChaveCacheIndicadores = "mercado_indicadores";
     private static readonly TimeSpan TempoCacheAtivos = TimeSpan.FromMinutes(2);
+    private static readonly TimeSpan TempoCacheIndicadores = TimeSpan.FromMinutes(5);
 
     // Aceita apenas ações ordinárias (3), preferenciais (4, 5, 6) e units (11) da B3.
     // Exclui mercado fracionário (final F), subscrições/direitos (ex.: AZUL97) e BDRs (34/35).
@@ -29,21 +32,27 @@ public class MercadoApplication : IMercadoApplication
     private readonly IBancoCentralService _bancoCentralService;
     private readonly IMemoryCache _cache;
     private readonly TimeProvider _timeProvider;
+    private readonly ILogger<MercadoApplication> _logger;
 
     public MercadoApplication(
         IBrapiService brapiService,
         IBancoCentralService bancoCentralService,
         IMemoryCache cache,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider,
+        ILogger<MercadoApplication> logger)
     {
         _brapiService = brapiService;
         _bancoCentralService = bancoCentralService;
         _cache = cache;
         _timeProvider = timeProvider;
+        _logger = logger;
     }
 
     public async Task<IndicadoresMercadoResponse> ObterIndicadoresAsync()
     {
+        if (_cache.TryGetValue(ChaveCacheIndicadores, out IndicadoresMercadoResponse emCache) && emCache != null)
+            return emCache;
+
         var tarefaDolar = ObterDolarAsync();
         var tarefaSelic = ObterIndicadorSimplesBcbAsync("SELIC", "Selic (a.a.)", CodigoSelic, "%");
         var tarefaIpca = ObterIndicadorSimplesBcbAsync("IPCA", "IPCA (12m)", CodigoIpca, "%");
@@ -51,11 +60,19 @@ public class MercadoApplication : IMercadoApplication
 
         var indicadores = await Task.WhenAll(tarefaDolar, tarefaSelic, tarefaIpca, tarefaIbovespa);
 
-        return new IndicadoresMercadoResponse
+        var resposta = new IndicadoresMercadoResponse
         {
             AtualizadoEm = _timeProvider.GetUtcNow().UtcDateTime,
             Indicadores = indicadores.ToList()
         };
+
+        // Só guarda em cache se ao menos um indicador respondeu, evitando travar falha momentânea
+        if (resposta.Indicadores.Any(i => i.Disponivel))
+        {
+            _cache.Set(ChaveCacheIndicadores, resposta, TempoCacheIndicadores);
+        }
+
+        return resposta;
     }
 
     public async Task<MercadoDestaquesResponse> ObterDestaquesAsync()
@@ -135,13 +152,16 @@ public class MercadoApplication : IMercadoApplication
             if (!EhTickerElegivel(ticker))
                 continue;
 
+            if (item.Quote?.LastPrice == null || item.Quote.LastPrice <= 0m)
+                continue;
+
             elegiveis.Add(new AtivoResponse
             {
                 Ticker = ticker,
                 Nome = item.Name ?? string.Empty,
                 Setor = item.Sector ?? string.Empty,
-                Preco = item.Quote?.LastPrice ?? 0m,
-                Variacao = item.Quote?.ChangePercent ?? 0m
+                Preco = item.Quote.LastPrice.Value,
+                Variacao = item.Quote.ChangePercent ?? 0m
             });
         }
 
@@ -192,8 +212,9 @@ public class MercadoApplication : IMercadoApplication
                 Disponivel = true
             };
         }
-        catch
+        catch (Exception ex)
         {
+            _logger.LogWarning(ex, "Falha ao consultar PTAX (Dólar) no Banco Central.");
             return CriarIndicadorIndisponivel("DOLAR", "Dólar", "BRL");
         }
     }
@@ -218,8 +239,9 @@ public class MercadoApplication : IMercadoApplication
                 Disponivel = true
             };
         }
-        catch
+        catch (Exception ex)
         {
+            _logger.LogWarning(ex, "Falha ao consultar série {CodigoSerie} ({Nome}) no Banco Central.", codigoSerie, nome);
             return CriarIndicadorIndisponivel(codigo, nome, unidade);
         }
     }
@@ -236,6 +258,9 @@ public class MercadoApplication : IMercadoApplication
                 ? Math.Round(indice.RegularMarketChangePercent.Value, 2)
                 : null;
 
+            var agoraBrasilia = ObterAgoraBrasilia();
+            var dataRef = ObterDataReferenciaPregao(agoraBrasilia, VerificarPregaoAberto(agoraBrasilia));
+
             return new IndicadorResponse
             {
                 Codigo = "IBOV",
@@ -243,12 +268,13 @@ public class MercadoApplication : IMercadoApplication
                 Valor = indice.RegularMarketPrice.Value,
                 Variacao = variacao,
                 Unidade = "PTS",
-                DataReferencia = ObterAgoraBrasilia().ToString("dd/MM/yyyy"),
+                DataReferencia = dataRef.ToString("dd/MM/yyyy"),
                 Disponivel = true
             };
         }
-        catch
+        catch (Exception ex)
         {
+            _logger.LogWarning(ex, "Falha ao consultar índice Ibovespa ({Simbolo}) na Brapi.", SimboloIbovespa);
             return CriarIndicadorIndisponivel("IBOV", "Ibovespa", "PTS");
         }
     }

@@ -22,22 +22,17 @@
 }
 
 .icone_badge {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 14px;
+    font-size: 18px;
 }
 
 .icone_alta {
-    background-color: rgba(34, 197, 94, 0.14);
     color: #22c55e;
 }
 
 .icone_queda {
-    background-color: rgba(239, 68, 68, 0.14);
     color: #ef4444;
 }
 
@@ -142,44 +137,14 @@
     font-variant-numeric: tabular-nums;
 }
 
-.linha_variacao {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.trilho_barra {
-    width: 54px;
-    height: 4px;
-    border-radius: 999px;
-    background-color: rgba(255, 255, 255, 0.08);
-    overflow: hidden;
-    display: inline-flex;
-    justify-content: flex-end;
-}
-
-.barra {
-    height: 100%;
-    border-radius: 999px;
-}
-
-.barra_alta {
-    background-color: #22c55e;
-}
-
-.barra_queda {
-    background-color: #ef4444;
-}
-
 .variacao {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 12px;
-    font-weight: 600;
-    min-width: 68px;
     justify-content: flex-end;
+    gap: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
 }
 

@@ -4,7 +4,6 @@ import style from "./Destaques.module.css";
 
 export function ListaDestaques({ titulo, tipo = "alta", rotuloPeriodo = "Hoje", ativos = [], onSelecionar }) {
     const ehAlta = tipo === "alta";
-    const maiorAbsoluto = ativos.reduce((max, item) => Math.max(max, Math.abs(Number(item.variacao) || 0)), 0);
 
     return (
         <article className={style.card}>
@@ -27,10 +26,6 @@ export function ListaDestaques({ titulo, tipo = "alta", rotuloPeriodo = "Hoje", 
                 <ul className={style.lista}>
                     {ativos.map((ativo, indice) => {
                         const variacao = Number(ativo.variacao) || 0;
-                        const larguraBarra = maiorAbsoluto > 0
-                            ? Math.max(8, Math.round((Math.abs(variacao) / maiorAbsoluto) * 100))
-                            : 0;
-
                         const varPositiva = variacao > 0;
                         const varNegativa = variacao < 0;
                         const classeVar = varPositiva
@@ -55,18 +50,10 @@ export function ListaDestaques({ titulo, tipo = "alta", rotuloPeriodo = "Hoje", 
 
                                     <span className={style.lado_direito}>
                                         <span className={style.preco}>{moeda(ativo.preco)}</span>
-                                        <span className={style.linha_variacao}>
-                                            <span className={style.trilho_barra} aria-hidden="true">
-                                                <span
-                                                    className={`${style.barra} ${ehAlta ? style.barra_alta : style.barra_queda}`}
-                                                    style={{ width: `${larguraBarra}%` }}
-                                                />
-                                            </span>
-                                            <span className={`${style.variacao} ${classeVar}`}>
-                                                {varPositiva && <FiTrendingUp aria-hidden="true" />}
-                                                {varNegativa && <FiTrendingDown aria-hidden="true" />}
-                                                {percentual(variacao)}
-                                            </span>
+                                        <span className={`${style.variacao} ${classeVar}`}>
+                                            {varPositiva && <FiTrendingUp aria-hidden="true" />}
+                                            {varNegativa && <FiTrendingDown aria-hidden="true" />}
+                                            {percentual(variacao)}
                                         </span>
                                     </span>
                                 </button>

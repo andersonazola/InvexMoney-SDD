@@ -56,7 +56,7 @@ public class BrapiService : IBrapiService
         }
         catch (Exception ex)
         {
-            throw new Exception($"Falha interna ao consultar índice {simbolo}, {ex.Message}");
+            throw new Exception($"Falha interna ao consultar índice {simbolo}, {ex.Message}", ex);
         }
     }
 

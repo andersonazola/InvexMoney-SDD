@@ -6,6 +6,7 @@ import { HiOutlineSparkles } from "react-icons/hi2";
 import { useAlert } from "../Alert/AlertContext";
 import { horaDoServidor } from "../../Services/formatadores";
 import mercadoAPI from "../../Services/mercadoApi";
+import logo from "../../assets/logo.png";
 import style from "./Relatorio.module.css";
 
 export function Relatorio() {
@@ -63,15 +64,15 @@ export function Relatorio() {
     const temMaisTexto = paragrafos.length > 1 || (relatorio?.conteudo?.length ?? 0) > 260;
 
     return (
-        <section className={style.secao_relatorio} aria-label="Análise do mercado pela IA">
+        <section className={style.secao_relatorio} aria-label="Análise do mercado pela Invex AI">
             <div className={style.card_analise}>
                 <div className={style.cabecalho_card}>
                     <div className={style.titulo_bloco}>
                         <span className={style.icone_ia} aria-hidden="true">
-                            <HiOutlineSparkles />
+                            <img src={logo} alt="" className={style.logo_ia} />
                         </span>
                         <div>
-                            <h2 className={style.titulo_relatorio}>Análise da IA</h2>
+                            <h2 className={style.titulo_relatorio}>Análise da Invex AI</h2>
                             {relatorio?.geradoEm && (
                                 <p className={style.horario_relatorio}>
                                     Gerado às {horaDoServidor(relatorio.geradoEm)}

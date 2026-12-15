@@ -87,6 +87,8 @@ export function BuscaAtivo({ onSelecionar }) {
         <div className={style.container} ref={containerRef}>
             <FiSearch className={style.icone} aria-hidden="true" />
             <input
+                id="busca-ativo"
+                name="buscaAtivo"
                 type="search"
                 value={termo}
                 onChange={aoDigitar}

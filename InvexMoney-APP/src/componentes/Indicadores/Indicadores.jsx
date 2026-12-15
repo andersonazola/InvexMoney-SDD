@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FiRefreshCw, FiTrendingDown, FiTrendingUp } from "react-icons/fi";
 import mercadoAPI from "../../Services/mercadoApi";
 import { horaLocal, inteiro, moeda, numero, percentual } from "../../Services/formatadores";
@@ -22,24 +22,25 @@ export function Indicadores() {
     const [erroInicial, setErroInicial] = useState(false);
     const [desatualizado, setDesatualizado] = useState(false);
     const [atualizadoEm, setAtualizadoEm] = useState(null);
+    const temDadosRef = useRef(false);
 
     const buscarIndicadores = useCallback(async () => {
         try {
             const resposta = await mercadoAPI.indicadores();
             const lista = resposta.data?.indicadores ?? [];
             setIndicadores(lista);
+            if (lista.length > 0) {
+                temDadosRef.current = true;
+            }
             setAtualizadoEm(new Date());
             setErroInicial(false);
             setDesatualizado(false);
         } catch {
-            setIndicadores((anterior) => {
-                if (anterior.length > 0) {
-                    setDesatualizado(true);
-                } else {
-                    setErroInicial(true);
-                }
-                return anterior;
-            });
+            if (temDadosRef.current) {
+                setDesatualizado(true);
+            } else {
+                setErroInicial(true);
+            }
         } finally {
             setCarregando(false);
         }

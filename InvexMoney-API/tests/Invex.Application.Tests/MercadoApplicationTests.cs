@@ -2,6 +2,7 @@ using Invex.Application.Tests.Helpers;
 using Invex.Services.Dtos.Response;
 using Invex.Services.Interfaces;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Xunit;
 
@@ -17,7 +18,7 @@ public class MercadoApplicationTests
         var cache = new MemoryCache(new MemoryCacheOptions());
         // Padrão: quarta-feira 09/12/2026 às 14:00 UTC (11:00 em Brasília — pregão aberto)
         var tempo = new TempoFixoProvider(agoraUtc ?? new DateTimeOffset(2026, 12, 9, 14, 0, 0, TimeSpan.Zero));
-        return new MercadoApplication(_brapiMock.Object, _bcbMock.Object, cache, tempo);
+        return new MercadoApplication(_brapiMock.Object, _bcbMock.Object, cache, tempo, NullLogger<MercadoApplication>.Instance);
     }
 
     private static TickerResponse CriarTicker(string symbol, string nome, decimal preco, decimal variacao, bool? isActive = true)
@@ -286,5 +287,52 @@ public class MercadoApplicationTests
         // Assert
         Assert.Empty(vazio);
         Assert.Empty(inexistente);
+    }
+
+    [Fact]
+    public async Task ObterDestaquesAsync_DeveIgnorarAtivosSemCotacaoValida_QuandoQuoteForNuloOuPrecoZero()
+    {
+        // Arrange
+        var listaBrapi = new List<TickerResponse>
+        {
+            CriarTicker("PETR4", "Petrobras PN", 38.42m, 1.57m),
+            CriarTicker("VALE3", "Vale Sem Preço", 0m, 0m),
+            new() { Symbol = "ITUB4", Name = "Itaú Sem Quote", IsActive = true, Quote = null }
+        };
+        _brapiMock.Setup(b => b.ObterAtivosAsync(300)).ReturnsAsync(listaBrapi);
+        var sut = CriarSut();
+
+        // Act
+        var resultado = await sut.ObterDestaquesAsync();
+
+        // Assert
+        Assert.Single(resultado.FaixaCotacoes);
+        Assert.Equal("PETR4", resultado.FaixaCotacoes[0].Ticker);
+    }
+
+    [Fact]
+    public async Task ObterIndicadoresAsync_DeveUsarDataDeSextaNoIbovespaEReaproveitarCache_QuandoForSabado()
+    {
+        // Arrange — sábado 12/12/2026 às 15:00 UTC (12:00 Brasília)
+        _bcbMock.Setup(b => b.ObterUltimosRegistrosAsync(It.IsAny<int>(), It.IsAny<int>()))
+            .ReturnsAsync(new List<BancoCentralRegistroResponse> { new() { Data = "11/12/2026", Valor = 5.42m } });
+        _brapiMock.Setup(b => b.ObterIndiceAsync("^BVSP")).ReturnsAsync(new BrapiQuoteItemResponse
+        {
+            Symbol = "^BVSP",
+            RegularMarketPrice = 158412m,
+            RegularMarketChangePercent = 0.92m
+        });
+
+        var sut = CriarSut(new DateTimeOffset(2026, 12, 12, 15, 0, 0, TimeSpan.Zero));
+
+        // Act
+        var primeira = await sut.ObterIndicadoresAsync();
+        var segunda = await sut.ObterIndicadoresAsync();
+
+        // Assert
+        var ibov = primeira.Indicadores.Single(i => i.Codigo == "IBOV");
+        Assert.Equal("11/12/2026", ibov.DataReferencia);
+        Assert.Equal(4, segunda.Indicadores.Count);
+        _brapiMock.Verify(b => b.ObterIndiceAsync("^BVSP"), Times.Once);
     }
 }

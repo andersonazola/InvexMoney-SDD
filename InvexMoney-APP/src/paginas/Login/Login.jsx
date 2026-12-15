@@ -2,9 +2,11 @@ import { useNavigate, Link } from "react-router-dom";
 import { Form } from "react-bootstrap";
 import { useState } from "react";
 import { IoIosEye, IoIosEyeOff } from "react-icons/io";
+import { FiMail, FiLock } from "react-icons/fi";
 import { useAlert } from "../../componentes/Alert/AlertContext";
 import LoginAPI from "../../Services/loginAPI";
-import style from "./Login.module.css";
+import { AuthLayout } from "../../componentes/AuthLayout/AuthLayout";
+import style from "../../componentes/AuthLayout/AuthLayout.module.css";
 import { salvarSessao } from "../../Services/sessao";
 
 
@@ -73,48 +75,63 @@ export function Login() { //declarando o componente
 
 
     return (
-        <div className={style.login_conteudo}>
-            <div className={style.login_formulario}>
-                <h1 className={style.titulo}>Acesse sua Carteira</h1>
-                <Form onSubmit={handleLogin}>
-                    <Form.Group controlId="formEmail" className={style.grupo_campo}>
-                        <Form.Label>E-mail</Form.Label>
+        <AuthLayout
+            titulo="Acesse sua carteira"
+            subtitulo="Entre para acompanhar o que importa para você."
+        >
+            <Form onSubmit={handleLogin}>
+                <Form.Group controlId="formEmail" className={style.grupo_campo}>
+                    <Form.Label className={style.rotulo}>E-mail</Form.Label>
+                    <div className={style.campo_com_icone}>
+                        <span className={style.icone_input} aria-hidden="true">
+                            <FiMail />
+                        </span>
                         <Form.Control
                             type="email"
-                            placeholder="Digite seu email"
+                            placeholder="Digite seu e-mail"
                             name="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             maxLength={100}
                             required
+                            className={`${style.campo_input} ${style.campo_input_com_icone}`}
                         />
-                    </Form.Group>
-                    <Form.Group controlId="formSenha" className={style.grupo_campo}>
-                        <Form.Label>Senha</Form.Label>
-                        <div className={style.campo_senha}>
-                            <Form.Control
-                                type={verSenha}
-                                placeholder="******"
-                                name="senha"
-                                value={senha}
-                                onChange={(e) => setSenha(e.target.value)}
-                                maxLength={50}
-                                required
-                            />
-                            <button type="button" onClick={handleSenha} className={style.botao_verSenha}>
-                                {verSenha === 'password' ? <IoIosEyeOff /> : <IoIosEye />}
-                            </button>
-                        </div>
-                    </Form.Group>
-                    <button type="submit" className={style.botao_novo}>Entrar</button>
+                    </div>
+                </Form.Group>
+                <Form.Group controlId="formSenha" className={style.grupo_campo}>
+                    <Form.Label className={style.rotulo}>Senha</Form.Label>
+                    <div className={`${style.campo_senha} ${style.campo_com_icone}`}>
+                        <span className={style.icone_input} aria-hidden="true">
+                            <FiLock />
+                        </span>
+                        <Form.Control
+                            type={verSenha}
+                            placeholder="Digite sua senha"
+                            name="senha"
+                            value={senha}
+                            onChange={(e) => setSenha(e.target.value)}
+                            maxLength={50}
+                            required
+                            className={`${style.campo_input} ${style.campo_input_com_icone} ${style.campo_senha_input}`}
+                        />
+                        <button
+                            type="button"
+                            onClick={handleSenha}
+                            className={style.botao_ver_senha}
+                            aria-label={verSenha === "password" ? "Mostrar senha" : "Ocultar senha"}
+                        >
+                            {verSenha === 'password' ? <IoIosEyeOff aria-hidden="true" /> : <IoIosEye aria-hidden="true" />}
+                        </button>
+                    </div>
+                </Form.Group>
+                <button type="submit" className={style.botao_submit}>Entrar</button>
 
-                    <p className={style.texto_cadastro}>
-                        Não tem conta? {" "}
-                        <Link to="/cadastro" className={style.Link_cadastro}>Cadastre-se</Link>
-                    </p>
-                </Form>
-            </div>
-        </div>
+                <p className={style.texto_rodape}>
+                    Não tem conta? {" "}
+                    <Link to="/cadastro" className={style.link_rodape}>Cadastre-se</Link>
+                </p>
+            </Form>
+        </AuthLayout>
     )
 
 }

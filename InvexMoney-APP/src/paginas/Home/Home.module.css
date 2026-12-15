@@ -35,9 +35,9 @@
 
 .linha_titulo {
     display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
 }
 
 .titulo_pagina {
@@ -51,14 +51,21 @@
 .selo_fechamento {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
+    gap: 7px;
+    padding: 5px 12px;
     border-radius: 999px;
-    background-color: rgba(245, 158, 11, 0.12);
-    border: 1px solid rgba(245, 158, 11, 0.3);
-    color: #fbbf24;
-    font-size: 12px;
+    background-color: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #e2e8f0;
+    font-size: 12.5px;
     font-weight: 500;
+    letter-spacing: 0.1px;
+}
+
+.selo_fechamento_icone {
+    color: #f59e0b;
+    font-size: 14px;
+    flex-shrink: 0;
 }
 
 .listas_destaques {
@@ -179,14 +186,17 @@
     100% { background-position: -200% 0; }
 }
 
-/* Modal de detalhe do ativo */
+/* Modal de detalhe do ativo (sobrescreve o fundo claro padrão do Bootstrap) */
 .modal_conteudo {
-    background-color: #0e1a2d;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 18px;
-    color: #f8fafc;
+    --bs-modal-bg: #0c1729;
+    --bs-modal-border-color: rgba(56, 189, 248, 0.22);
+    --bs-modal-color: #f8fafc;
+    background: linear-gradient(160deg, #0f1e36 0%, #0a1424 100%) !important;
+    border: 1px solid rgba(56, 189, 248, 0.22) !important;
+    border-radius: 18px !important;
+    color: #f8fafc !important;
     padding: 22px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
 }
 
 .modal_cabecalho {
@@ -237,8 +247,8 @@
 }
 
 .modal_preco_box {
-    background-color: rgba(8, 16, 28, 0.8);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background-color: rgba(7, 16, 29, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.09);
     border-radius: 14px;
     padding: 16px 18px;
     display: flex;
@@ -295,8 +305,8 @@
 }
 
 .modal_subcard {
-    background-color: rgba(8, 16, 28, 0.6);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background-color: rgba(7, 16, 29, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.09);
     border-radius: 12px;
     padding: 12px 14px;
 }

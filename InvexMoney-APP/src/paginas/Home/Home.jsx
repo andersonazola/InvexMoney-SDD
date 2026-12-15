@@ -21,23 +21,22 @@ export function Home() {
     const [atualizadoEm, setAtualizadoEm] = useState(null);
     const [selecionado, setSelecionado] = useState(null);
     const ultimoFocoRef = useRef(null);
+    const temDadosRef = useRef(false);
 
     const buscarDestaques = useCallback(async () => {
         try {
             const resposta = await mercadoAPI.destaques();
             setDestaques(resposta.data);
+            temDadosRef.current = true;
             setAtualizadoEm(new Date());
             setErroInicial(false);
             setDesatualizado(false);
         } catch {
-            setDestaques((anterior) => {
-                if (anterior) {
-                    setDesatualizado(true);
-                } else {
-                    setErroInicial(true);
-                }
-                return anterior;
-            });
+            if (temDadosRef.current) {
+                setDesatualizado(true);
+            } else {
+                setErroInicial(true);
+            }
         } finally {
             setCarregando(false);
         }
@@ -98,11 +97,11 @@ export function Home() {
                             <div>
                                 <p className={style.data_topo}>{dataHoje}</p>
                                 <div className={style.linha_titulo}>
-                                    <h1 className={style.titulo_pagina}>Mercado</h1>
+                                    <h1 className={style.titulo_pagina}>Mercado Invex</h1>
                                     {destaques && !pregaoAberto && dataFechamento && (
                                         <span className={style.selo_fechamento} role="status">
-                                            <FiClock aria-hidden="true" />
-                                            Fechamento de {dataFechamento}
+                                            <FiClock className={style.selo_fechamento_icone} aria-hidden="true" />
+                                            <span>Fechamento · {dataFechamento}</span>
                                         </span>
                                     )}
                                 </div>
@@ -182,6 +181,7 @@ export function Home() {
                 show={!!selecionado}
                 onHide={fecharDetalhe}
                 centered
+                data-bs-theme="dark"
                 contentClassName={style.modal_conteudo}
             >
                 <div className={style.modal_cabecalho}>

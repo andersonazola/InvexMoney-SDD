@@ -25,16 +25,19 @@
 }
 
 .icone_ia {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    background-color: rgba(56, 189, 248, 0.14);
-    color: #38bdf8;
-    font-size: 18px;
+    width: 42px;
+    height: 42px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+}
+
+.logo_ia {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
 }
 
 .titulo_relatorio {
