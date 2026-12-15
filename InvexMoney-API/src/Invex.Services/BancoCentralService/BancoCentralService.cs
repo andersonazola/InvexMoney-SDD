@@ -18,20 +18,38 @@ public class BancoCentralService : IBancoCentralService
     }
     public async Task<List<decimal>> ObterUltimosValores(int codigo, int quantidade)
     {
+        var registros = await ObterUltimosRegistrosAsync(codigo, quantidade);
+        var valores = new List<decimal>();
+
+        foreach (var registro in registros)
+        {
+            valores.Add(registro.Valor);
+        }
+
+        return valores;
+    }
+
+    public async Task<List<BancoCentralRegistroResponse>> ObterUltimosRegistrosAsync(int codigo, int quantidade)
+    {
         try
         {
             var indices = await _client.GetFromJsonAsync<List<BancoCentralResponse>>($"dados/serie/bcdata.sgs.{codigo}/dados/ultimos/{quantidade}?formato=json");
-            var valores = new List<decimal>();
+            var registros = new List<BancoCentralRegistroResponse>();
             if (indices == null)
-                return valores;
+                return registros;
 
             foreach (var i in indices)
             {
-                //Banco central manda com . como separado e o windows separa decimal com , 
-                var valorFormatado = i.Valor.Replace('.', ',');
-                valores.Add(decimal.Parse(valorFormatado));
+                // O Banco Central retorna decimal com ponto; InvariantCulture evita depender do idioma do sistema operacional
+                var valor = decimal.Parse(i.Valor, CultureInfo.InvariantCulture);
+                registros.Add(new BancoCentralRegistroResponse
+                {
+                    Data = i.Data,
+                    Valor = valor
+                });
             }
-            return valores;
+
+            return registros;
         }
         catch (UnauthorizedAccessException)
         {
@@ -41,6 +59,5 @@ public class BancoCentralService : IBancoCentralService
         {
             throw new Exception($"Erro ao executar método, {ex.Message}");
         }
-
     }
 }

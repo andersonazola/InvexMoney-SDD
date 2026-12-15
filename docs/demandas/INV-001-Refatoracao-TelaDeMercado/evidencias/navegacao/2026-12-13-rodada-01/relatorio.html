@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INV-001 · Relatório de Validação por Navegação Web — Invex Money</title>
+  <style>
+    :root {
+      --fundo: #F3F6FB;
+      --superficie: #FFFFFF;
+      --azul: #1D5AA6;
+      --azul-escuro: #0B2545;
+      --azul-suave: #E4EEF9;
+      --laranja: #E86A17;
+      --laranja-escuro: #C2510C;
+      --laranja-suave: #F8E4D2;
+      --ouro: #FFB86B;
+      --coral: #C43C2C;
+      --coral-suave: #FDECEC;
+      --verde: #166534;
+      --verde-suave: #DCFCE7;
+      --amarelo: #854D0E;
+      --amarelo-suave: #FEF9C3;
+      --cinza-badge: #475569;
+      --cinza-suave: #E2E8F0;
+      --tinta: #1B2430;
+      --tinta-suave: #5B6775;
+      --linha: #D7E2F0;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--fundo);
+      color: var(--tinta);
+      line-height: 1.55;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--azul-escuro), var(--azul));
+      color: #F4F8FF;
+      padding: 28px 20px;
+      border-bottom: 4px solid var(--laranja);
+    }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+    .brand {
+      display: inline-block;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--ouro);
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    h1 { margin: 0 0 8px 0; font-size: clamp(1.5rem, 2.8vw, 2.15rem); line-height: 1.2; }
+    .subtitle { margin: 0; color: #C5D7F0; font-size: 0.98rem; }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px 18px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 0.88rem;
+      color: #E4EEF9;
+    }
+    .meta-grid strong { color: #FFFFFF; }
+
+    main { padding: 26px 0 56px; }
+    section {
+      background: var(--superficie);
+      border: 1px solid var(--linha);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 2px 10px rgba(11, 37, 69, 0.05);
+    }
+    h2 {
+      margin: 0 0 14px 0;
+      font-size: 1.28rem;
+      color: var(--azul-escuro);
+      border-bottom: 1px solid var(--linha);
+      padding-bottom: 8px;
+    }
+    h3 { margin: 0; font-size: 1.06rem; color: var(--tinta); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--fundo);
+      border: 1px solid var(--linha);
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .kpi-val { display: block; font-size: 1.9rem; font-weight: 800; line-height: 1.1; margin-bottom: 4px; }
+    .kpi-label { font-size: 0.8rem; font-weight: 600; color: var(--tinta-suave); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi.passou .kpi-val { color: var(--verde); }
+    .kpi.falhou .kpi-val { color: var(--coral); }
+    .kpi.bloqueado .kpi-val { color: var(--amarelo); }
+    .kpi.total .kpi-val { color: var(--azul); }
+    .kpi.evid .kpi-val { color: var(--laranja); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .badge-passou { background: var(--verde-suave); color: var(--verde); }
+    .badge-falhou { background: var(--coral-suave); color: var(--coral); }
+    .badge-obs { background: var(--amarelo-suave); color: var(--amarelo); }
+    .badge-prio { background: var(--azul-suave); color: var(--azul-escuro); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--linha); vertical-align: top; }
+    th {
+      background: var(--fundo);
+      color: var(--azul-escuro);
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    tr:hover td { background: #F9FBFE; }
+    a { color: var(--azul); text-decoration: none; font-weight: 600; }
+    a:hover { text-decoration: underline; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+    .filter-btn {
+      border: 1px solid var(--linha);
+      background: var(--fundo);
+      color: var(--tinta);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .filter-btn:hover { border-color: var(--azul); color: var(--azul); }
+    .filter-btn.active { background: var(--azul); color: #FFFFFF; border-color: var(--azul); }
+    .filter-count { margin-left: auto; font-size: 0.85rem; color: var(--tinta-suave); font-weight: 600; }
+
+    .scenario-card {
+      border: 1px solid var(--linha);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      background: #FFFFFF;
+    }
+    .scenario-card.hidden { display: none; }
+    .scenario-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--linha);
+    }
+    .scenario-title-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .scenario-id { font-weight: 800; color: var(--azul-escuro); font-size: 1rem; }
+    .scenario-meta {
+      font-size: 0.84rem;
+      color: var(--tinta-suave);
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+    }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .compare-box {
+      background: var(--fundo);
+      border: 1px solid var(--linha);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+    }
+    .compare-box h4 {
+      margin: 0 0 6px 0;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--azul-escuro);
+    }
+    .compare-box.obs { background: #F4FBF6; border-color: #BBF7D0; }
+    .compare-box.obs h4 { color: var(--verde); }
+    .tech-note {
+      font-size: 0.86rem;
+      background: #F8FAFC;
+      border-left: 3px solid var(--azul);
+      padding: 9px 12px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 12px;
+    }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.84em;
+      background: #EDF2F7;
+      padding: 1px 5px;
+      border-radius: 4px;
+      word-break: break-word;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    figure {
+      margin: 0;
+      border: 1px solid var(--linha);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--fundo);
+      display: flex;
+      flex-direction: column;
+    }
+    figure img {
+      width: 100%;
+      height: 175px;
+      object-fit: cover;
+      object-position: top;
+      display: block;
+      cursor: zoom-in;
+      background: #07101D;
+      border-bottom: 1px solid var(--linha);
+    }
+    figcaption {
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      color: var(--tinta-suave);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .callout {
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--linha);
+      background: var(--azul-suave);
+      color: var(--azul-escuro);
+      font-size: 0.92rem;
+      margin-top: 12px;
+    }
+    .callout.warn { background: var(--laranja-suave); border-color: var(--ouro); color: var(--tinta); }
+    ul { margin: 8px 0 0 0; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+
+    .empty-msg {
+      display: none;
+      text-align: center;
+      padding: 28px;
+      color: var(--tinta-suave);
+      background: var(--fundo);
+      border-radius: 12px;
+      border: 1px dashed var(--linha);
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 9999;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      max-width: 94vw;
+      max-height: 92vh;
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .lightbox-inner img {
+      max-width: 100%;
+      max-height: 78vh;
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid var(--linha);
+      background: #07101D;
+    }
+    .lightbox-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.9rem; }
+    .lightbox-close {
+      background: var(--azul);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    footer { text-align: center; color: var(--tinta-suave); font-size: 0.84rem; padding: 16px 0 32px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <span class="brand">Invex Money · INV-001 · Evidências Reais de Navegação Web</span>
+      <h1>Relatório de Validação — Refatoração da Tela de Mercado</h1>
+      <p class="subtitle">Execução interativa no Google Chrome local (React + Vite + ASP.NET Core .NET 8 + SQL Server) acompanhada dos testes unitários mocados.</p>
+      <div class="meta-grid">
+        <div><strong>Rodada:</strong> 2026-12-13-rodada-01</div>
+        <div><strong>Demanda:</strong> INV-001-Refatoracao-TelaDeMercado</div>
+        <div><strong>Data / Hora:</strong> 13/12/2026 · 13:53 → 14:15 -03:00</div>
+        <div><strong>URLs:</strong> http://localhost:5173 · http://localhost:5038</div>
+        <div><strong>Viewports:</strong> 1280×800 (Desktop) · 375×812 (Mobile)</div>
+        <div><strong>Runtime:</strong> .NET 8 · React 19 + Vite 8 · Chrome DevTools</div>
+        <div><strong>Testes Unitários:</strong> 13/13 aprovados (xUnit + Moq)</div>
+        <div><strong>Usuário de Teste:</strong> Angela Azola (Iniciais AA)</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="resumo">
+      <h2>1. Resumo Executivo</h2>
+      <div class="kpi-grid">
+        <div class="kpi total"><span class="kpi-val">8</span><span class="kpi-label">Cenários Web</span></div>
+        <div class="kpi passou"><span class="kpi-val">8</span><span class="kpi-label">Passou</span></div>
+        <div class="kpi falhou"><span class="kpi-val">0</span><span class="kpi-label">Falhou</span></div>
+        <div class="kpi bloqueado"><span class="kpi-val">0</span><span class="kpi-label">Bloqueado</span></div>
+        <div class="kpi passou"><span class="kpi-val">13/13</span><span class="kpi-label">Unitários</span></div>
+        <div class="kpi evid"><span class="kpi-val">9</span><span class="kpi-label">Screenshots PNG</span></div>
+      </div>
+      <div class="callout">
+        <strong>Conclusão objetiva desta rodada:</strong> Todos os <strong>8 cenários de navegação</strong> (<code>CEN-01</code> a <code>CEN-08</code>) e os <strong>13 testes unitários</strong> foram executados e <strong>passaram</strong>, com <code>0</code> erros no console e todas as chamadas autenticadas retornando <code>HTTP 200</code>. O tratamento de falha isolada nos indicadores (<code>RN-03</code>/<code>CA-06</code>) foi comprovado em runtime.
+      </div>
+      <div class="callout warn">
+        <strong>Observação de ambiente externo:</strong> Durante a execução em <code>13/12/2026</code> (domingo), <code>GET /Mercado/Indicadores</code> retornou <code>Selic 13,75%</code> inicialmente e <code>disponivel: false</code> para Dólar, IPCA e Ibovespa (e depois para os 4). O frontend exibiu corretamente <em>"Indisponível — Fonte temporariamente indisponível"</em> sem quebrar a tela. Recomenda-se validar o plano/token da Brapi para <code>^BVSP</code> e a resposta das séries SGS do BCB em data útil.
+      </div>
+    </section>
+
+    <section id="indice">
+      <h2>2. Índice de Cenários e Rastreabilidade</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Prio</th>
+              <th>Cenário</th>
+              <th>Critérios / Regras</th>
+              <th>Status</th>
+              <th>Evidências</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><a href="#cen-01">CEN-01</a></td><td><span class="badge badge-prio">P0</span></td><td>Proteção de rota <code>/home</code> sem sessão ativa</td><td>CA-01, RN-01</td><td><span class="badge badge-passou">Passou</span></td><td>1 PNG</td></tr>
+            <tr><td><a href="#cen-02">CEN-02</a></td><td><span class="badge badge-prio">P0</span></td><td>Visão geral Desktop: Topbar, Faixa B3, Cabeçalho e Indicadores</td><td>CA-02, CA-04, CA-06, CA-26, CA-30, CA-31</td><td><span class="badge badge-passou">Passou</span> <span class="badge badge-obs">Obs</span></td><td>1 PNG</td></tr>
+            <tr><td><a href="#cen-03">CEN-03</a></td><td><span class="badge badge-prio">P0</span></td><td>Análise da IA: resumo, expandir/recolher e aviso informativo</td><td>CA-08, CA-10, CA-15, RN-07, RN-08</td><td><span class="badge badge-passou">Passou</span></td><td>1 PNG</td></tr>
+            <tr><td><a href="#cen-04">CEN-04</a></td><td><span class="badge badge-prio">P0</span></td><td>Rankings Maiores altas/quedas, filtro B3 e rodapé</td><td>CA-16, CA-17, CA-21, RN-10</td><td><span class="badge badge-passou">Passou</span></td><td>1 PNG</td></tr>
+            <tr><td><a href="#cen-05">CEN-05</a></td><td><span class="badge badge-prio">P0</span></td><td>Busca de ativos com sugestões (<code>PETR</code>) e inexistente (<code>ZZZZ9</code>)</td><td>CA-24, CA-25, RN-12</td><td><span class="badge badge-passou">Passou</span></td><td>2 PNG</td></tr>
+            <tr><td><a href="#cen-06">CEN-06</a></td><td><span class="badge badge-prio">P0</span></td><td>Modal de detalhe do ativo (<code>WHRL3</code>) e fechamento via <code>Esc</code></td><td>CA-22, CA-23, RN-11</td><td><span class="badge badge-passou">Passou</span></td><td>1 PNG</td></tr>
+            <tr><td><a href="#cen-07">CEN-07</a></td><td><span class="badge badge-prio">P1</span></td><td>Responsividade Mobile (<code>375×812</code>) sem rolagem horizontal</td><td>CA-28, RN-16</td><td><span class="badge badge-passou">Passou</span></td><td>2 PNG</td></tr>
+            <tr><td><a href="#cen-08">CEN-08</a></td><td><span class="badge badge-prio">P1</span></td><td>Não regressão: navegação <code>Mercado</code> ↔ <code>Portfólio</code></td><td>CA-32, RN-01</td><td><span class="badge badge-passou">Passou</span></td><td>Console/Rede</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="detalhes">
+      <h2>3. Execução Detalhada (Esperado × Observado)</h2>
+      <div class="filters" role="group" aria-label="Filtrar cenários por status">
+        <button class="filter-btn active" data-filter="all">Todos (8)</button>
+        <button class="filter-btn" data-filter="passou">Passou (8)</button>
+        <button class="filter-btn" data-filter="falhou">Falhou (0)</button>
+        <span class="filter-count" id="filterCount">Exibindo 8 de 8 cenários</span>
+      </div>
+      <div id="emptyMsg" class="empty-msg">Nenhum cenário encontrado com o status selecionado.</div>
+
+      <!-- CEN-01 -->
+      <article class="scenario-card" id="cen-01" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group"><span class="scenario-id">CEN-01</span><h3>Proteção de rota <code>/home</code> sem sessão ativa</h3></div>
+          <div><span class="badge badge-prio">P0</span> <span class="badge badge-passou">Passou</span></div>
+        </div>
+        <div class="scenario-meta"><span><strong>Critérios:</strong> CA-01, RN-01</span><span><strong>URL:</strong> http://localhost:5173/home → /</span><span><strong>Viewport:</strong> 1280×800</span></div>
+        <div class="compare-grid">
+          <div class="compare-box"><h4>Esperado</h4>Usuário sem token ao tentar abrir <code>/home</code> é redirecionado para a tela de Login (<code>/</code>) sem expor dados de mercado.</div>
+          <div class="compare-box obs"><h4>Observado</h4>Redirecionamento imediato para <code>http://localhost:5173/</code> exibindo a tela "Acesse sua Carteira" sem nenhuma requisição às rotas protegidas.</div>
+        </div>
+        <div class="tech-note"><strong>Rede &amp; Console:</strong> 0 erros no console. Nenhuma chamada autenticada disparada.</div>
+        <div class="gallery">
+          <figure>
+            <img src="imagens/cen01-01-redirect-login.png" alt="Redirecionamento para Login">
+            <figcaption><span>Redirecionamento /home → Login</span><a href="imagens/cen01-01-redirect-login.png" target="_blank">Abrir</a></figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <!-- CEN-02 -->
+      <article class="scenario-card" id="cen-02" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group"><span class="scenario-id">CEN-02</span><h3>Visão geral Desktop: Topbar, Faixa B3, Cabeçalho e 4 Indicadores</h3></div>
+          <div><span class="badge badge-prio">P0</span> <span class="badge badge-passou">Passou</span> <span class="badge badge-obs">Obs</span></div>
+        </div>
+        <div class="scenario-meta"><span><strong>Critérios:</strong> CA-02, CA-04, CA-06, CA-26, CA-30, CA-31</span><span><strong>URL:</strong> http://localhost:5173/home</span><span><strong>Viewport:</strong> 1280×800</span></div>
+        <div class="compare-grid">
+          <div class="compare-box"><h4>Esperado</h4>Topbar com marca, navegação (Mercado ativo), usuário + avatar com iniciais e Sair; faixa com indicador <code>B3</code> vermelho (domingo) e top 12 por marketCap; data por extenso, selo de fechamento e 4 cards de indicadores (com fallback isolado se fonte falhar).</div>
+          <div class="compare-box obs"><h4>Observado</h4>Topbar exibiu <code>INVEX MONEY</code>, <code>Mercado</code> ativo, <code>Angela Azola</code> + avatar <code>AA</code> e Sair. Faixa exibiu <code>B3</code> com ponto vermelho (<code>Pregão B3 fechado</code>) e 12 tickers (<code>PETR4</code>, <code>PETR3</code>, <code>ITUB4</code>...). Cabeçalho exibiu <code>DOMINGO, 13 DE DEZEMBRO</code> e selo <code>Fechamento de 11/12</code>. Indicadores exibiram <code>Selic 13,75% (Ref. 27/01/2027)</code> na 1ª carga e fallback <code>Indisponível</code> para fontes sem retorno.</div>
+        </div>
+        <div class="tech-note"><strong>Rede &amp; Console:</strong> <code>GET /Mercado/Indicadores</code> → <code>200 OK</code>; <code>GET /Mercado/Destaques</code> → <code>200 OK</code> (<code>pregaoAberto: false</code>, <code>dataReferencia: "2026-12-11"</code>). 0 erros no console.</div>
+        <div class="gallery">
+          <figure>
+            <img src="imagens/cen02-01-desktop-topo.png" alt="Visão geral Desktop da tela de Mercado">
+            <figcaption><span>Desktop topo (1280×800)</span><a href="imagens/cen02-01-desktop-topo.png" target="_blank">Abrir</a></figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <!-- CEN-03 -->
+      <article class="scenario-card" id="cen-03" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group"><span class="scenario-id">CEN-03</span><h3>Análise da IA: resumo, expandir/recolher e aviso informativo</h3></div>
+          <div><span class="badge badge-prio">P0</span> <span class="badge badge-passou">Passou</span></div>
+        </div>
+        <div class="scenario-meta"><span><strong>Critérios:</strong> CA-08, CA-10, CA-15, RN-07, RN-08</span><span><strong>URL:</strong> http://localhost:5173/home</span><span><strong>Viewport:</strong> 1280×800</span></div>
+        <div class="compare-grid">
+          <div class="compare-box"><h4>Esperado</h4>Carrega último relatório salvo sem acionar IA; exibe horário, botões <strong>Gerar novo</strong> e <strong>PDF</strong>, aviso informativo fixo e alternância <strong>Ler análise completa</strong> ↔ <strong>Recolher</strong>.</div>
+          <div class="compare-box obs"><h4>Observado</h4>Exibiu <code>Gerado às 16:20</code>, botões ativos, aviso <em>"Conteúdo informativo. Não é recomendação de investimento."</em> e alternou corretamente entre resumo e texto completo (<code>aria-expanded="true"</code>).</div>
+        </div>
+        <div class="tech-note"><strong>Rede &amp; Console:</strong> <code>GET /Relatorio/UltimoRelatorio</code> → <code>200 OK</code> (<code>reaproveitado: true</code>). 0 erros no console.</div>
+        <div class="gallery">
+          <figure>
+            <img src="imagens/cen03-01-ia-expandida.png" alt="Análise da IA expandida">
+            <figcaption><span>Análise da IA expandida</span><a href="imagens/cen03-01-ia-expandida.png" target="_blank">Abrir</a></figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <!-- CEN-04 -->
+      <article class="scenario-card" id="cen-04" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group"><span class="scenario-id">CEN-04</span><h3>Rankings Maiores altas e Maiores quedas + filtro B3 + rodapé</h3></div>
+          <div><span class="badge badge-prio">P0</span> <span class="badge badge-passou">Passou</span></div>
+        </div>
+        <div class="scenario-meta"><span><strong>Critérios:</strong> CA-16, CA-17, CA-21, RN-10</span><span><strong>URL:</strong> http://localhost:5173/home</span><span><strong>Viewport:</strong> 1280×800</span></div>
+        <div class="compare-grid">
+          <div class="compare-box"><h4>Esperado</h4>Duas listas de 5 itens com posição (1..5), barra proporcional, preço, variação com seta e cor; exclusão de fracionários (<code>*F</code>) e papéis como <code>AZUL97</code>/<code>AZUL99</code>; rodapé <code>N em alta · M em queda</code>.</div>
+          <div class="compare-box obs"><h4>Observado</h4>Altas: <code>WHRL3</code> (+4,85%), <code>AZUL3</code> (+3,69%), <code>ENGI4</code> (+3,63%), <code>CURY3</code> (+3,62%), <code>CGAS5</code> (+3,11%). Quedas: <code>PRIO3</code> (-6,50%), <code>ENMT3</code> (-5,10%), <code>CEEB5</code> (-5,00%), <code>PETR3</code> (-4,09%), <code>PETR4</code> (-3,94%). Zero ativos fracionários ou subscrições. Rodapé: <code>69 em alta · 64 em queda</code>.</div>
+        </div>
+        <div class="tech-note"><strong>Rede &amp; Console:</strong> <code>GET /Mercado/Destaques</code> → <code>200 OK</code> (<code>ativosSubindo: 69</code>, <code>ativosCaindo: 64</code>). 0 erros no console.</div>
+        <div class="gallery">
+          <figure>
+            <img src="imagens/cen04-01-rankings-rodape.png" alt="Rankings e rodapé">
+            <figcaption><span>Rankings + rodapé de contagem</span><a href="imagens/cen04-01-rankings-rodape.png" target="_blank">Abrir</a></figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <!-- CEN-05 -->
+      <article class="scenario-card" id="cen-05" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group"><span class="scenario-id">CEN-05</span><h3>Busca de ativos: sugestões em tempo real (<code>PETR</code>) e inexistente (<code>ZZZZ9</code>)</h3></div>
+          <div><span class="badge badge-prio">P0</span> <span class="badge badge-passou">Passou</span></div>
+        </div>
+        <div class="scenario-meta"><span><strong>Critérios:</strong> CA-24, CA-25, RN-12</span><span><strong>URL:</strong> http://localhost:5173/home</span><span><strong>Viewport:</strong> 1280×800</span></div>
+        <div class="compare-grid">
+          <div class="compare-box"><h4>Esperado</h4>Digitar <code>PETR</code> lista sugestões compatíveis com ticker, nome, preço e variação; digitar <code>ZZZZ9</code> exibe <em>"Ativo não encontrado."</em> sem quebrar a tela.</div>
+          <div class="compare-box obs"><h4>Observado</h4><code>PETR</code> listou 2 sugestões (<code>PETR4</code> R$ 39,79 / -3,94% e <code>PETR3</code> R$ 45,00 / -4,09%). <code>ZZZZ9</code> exibiu <em>"Ativo não encontrado."</em>.</div>
+        </div>
+        <div class="tech-note"><strong>Rede &amp; Console:</strong> <code>GET /Mercado/Buscar?termo=PETR</code> → <code>200 OK</code> (2 itens); <code>GET /Mercado/Buscar?termo=ZZZZ9</code> → <code>200 OK</code> (<code>[]</code>). 0 erros no console.</div>
+        <div class="gallery">
+          <figure>
+            <img src="imagens/cen05-01-busca-petr.png" alt="Sugestões para PETR">
+            <figcaption><span>Busca "PETR" (2 sugestões)</span><a href="imagens/cen05-01-busca-petr.png" target="_blank">Abrir</a></figcaption>
+          </figure>
+          <figure>
+            <img src="imagens/cen05-02-busca-inexistente.png" alt="Ativo não encontrado para ZZZZ9">
+            <figcaption><span>Busca "ZZZZ9" (não encontrado)</span><a href="imagens/cen05-02-busca-inexistente.png" target="_blank">Abrir</a></figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <!-- CEN-06 -->
+      <article class="scenario-card" id="cen-06" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group"><span class="scenario-id">CEN-06</span><h3>Modal de detalhe do ativo (<code>WHRL3</code>) e fechamento via <code>Esc</code></h3></div>
+          <div><span class="badge badge-prio">P0</span> <span class="badge badge-passou">Passou</span></div>
+        </div>
+        <div class="scenario-meta"><span><strong>Critérios:</strong> CA-22, CA-23, RN-11</span><span><strong>URL:</strong> http://localhost:5173/home</span><span><strong>Viewport:</strong> 1280×800</span></div>
+        <div class="compare-grid">
+          <div class="compare-box"><h4>Esperado</h4>Clique no ativo abre painel centralizado com ticker, nome, Preço atual, pílula de variação, Setor e Variação do dia; fecha com <code>Esc</code> ou botão <code>X</code>.</div>
+          <div class="compare-box obs"><h4>Observado</h4>Clique em <code>WHRL3</code> abriu modal acessível (<code>role="dialog"</code>) exibindo <code>WHIRLPOOL S.A.</code>, <code>R$ 2,38</code>, pílula <code>+4,85%</code> e setor <code>Consumer Durables</code>. Pressionar <code>Escape</code> fechou corretamente.</div>
+        </div>
+        <div class="tech-note"><strong>Rede &amp; Console:</strong> Sem chamadas extras; 0 erros no console.</div>
+        <div class="gallery">
+          <figure>
+            <img src="imagens/cen06-01-modal-ativo.png" alt="Modal de detalhe WHRL3">
+            <figcaption><span>Modal de detalhe (WHRL3)</span><a href="imagens/cen06-01-modal-ativo.png" target="_blank">Abrir</a></figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <!-- CEN-07 -->
+      <article class="scenario-card" id="cen-07" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group"><span class="scenario-id">CEN-07</span><h3>Responsividade Mobile (<code>375×812</code>) sem rolagem horizontal</h3></div>
+          <div><span class="badge badge-prio">P1</span> <span class="badge badge-passou">Passou</span></div>
+        </div>
+        <div class="scenario-meta"><span><strong>Critérios:</strong> CA-28, RN-16</span><span><strong>URL:</strong> http://localhost:5173/home</span><span><strong>Viewport:</strong> 375×812</span></div>
+        <div class="compare-grid">
+          <div class="compare-box"><h4>Esperado</h4>Layout em coluna única, cards e rankings empilhados verticalmente e nenhuma rolagem horizontal (<code>scrollWidth &lt;= innerWidth</code>).</div>
+          <div class="compare-box obs"><h4>Observado</h4><code>scrollWidth: 375</code> e <code>innerWidth: 375</code> (zero overflow horizontal). Cards empilhados em coluna única (<code>347px</code>) e rankings empilhados verticalmente.</div>
+        </div>
+        <div class="tech-note"><strong>Rede &amp; Console:</strong> 0 erros no console. Viewport restaurado para <code>1280×800</code> após a verificação.</div>
+        <div class="gallery">
+          <figure>
+            <img src="imagens/cen07-01-mobile-topo.png" alt="Mobile topo 375x812">
+            <figcaption><span>Mobile topo (375×812)</span><a href="imagens/cen07-01-mobile-topo.png" target="_blank">Abrir</a></figcaption>
+          </figure>
+          <figure>
+            <img src="imagens/cen07-02-mobile-rankings.png" alt="Mobile rankings 375x812">
+            <figcaption><span>Mobile rankings empilhados</span><a href="imagens/cen07-02-mobile-rankings.png" target="_blank">Abrir</a></figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <!-- CEN-08 -->
+      <article class="scenario-card" id="cen-08" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group"><span class="scenario-id">CEN-08</span><h3>Não regressão: navegação <code>Mercado</code> ↔ <code>Portfólio</code></h3></div>
+          <div><span class="badge badge-prio">P1</span> <span class="badge badge-passou">Passou</span></div>
+        </div>
+        <div class="scenario-meta"><span><strong>Critérios:</strong> CA-32, RN-01</span><span><strong>URL:</strong> /home → /portifolio → /home</span><span><strong>Viewport:</strong> 1280×800</span></div>
+        <div class="compare-grid">
+          <div class="compare-box"><h4>Esperado</h4>Navegar para <code>Portfólio</code> e retornar para <code>Mercado</code> mantém a sessão ativa e não gera erros no console.</div>
+          <div class="compare-box obs"><h4>Observado</h4><code>/portifolio</code> carregou normalmente ("Em construção...") e o retorno para <code>/home</code> preservou a sessão sem erros.</div>
+        </div>
+        <div class="tech-note"><strong>Rede &amp; Console:</strong> 0 erros no console. Sessão preservada para o usuário.</div>
+      </article>
+    </section>
+
+    <section id="limites">
+      <h2>4. Itens Fora desta Rodada / Próximo Passo</h2>
+      <ul>
+        <li><strong>Auto-refresh em tempo real (<code>CA-07</code> 30 min e <code>CA-18</code> 5 min):</strong> implementado e revisado no código; não cronometrado em tempo real no navegador.</li>
+        <li><strong>Impressão física PDF (<code>CA-14</code>):</strong> estilos <code>@media print</code> verificados no CSS; diálogo nativo do SO não disparado.</li>
+        <li><strong>Melhoria menor registrada:</strong> adicionar <code>id</code>/<code>name</code> no input de <code>BuscaAtivo.jsx</code> e validar em dia útil o retorno das fontes externas de <code>/Mercado/Indicadores</code>.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>Invex Money · INV-001 · Relatório de QA gerado em 13/12/2026</footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Visualização ampliada da evidência">
+    <div class="lightbox-inner">
+      <img id="lightboxImg" src="" alt="">
+      <div class="lightbox-bar">
+        <span id="lightboxCap"></span>
+        <button class="lightbox-close" id="lightboxClose" type="button">Fechar (Esc)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const btns = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.scenario-card');
+    const countEl = document.getElementById('filterCount');
+    const emptyEl = document.getElementById('emptyMsg');
+
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        btns.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filtro = btn.dataset.filter;
+        let visiveis = 0;
+        cards.forEach((c) => {
+          const mostrar = filtro === 'all' || c.dataset.status === filtro;
+          c.classList.toggle('hidden', !mostrar);
+          if (mostrar) visiveis++;
+        });
+        countEl.textContent = `Exibindo ${visiveis} de ${cards.length} cenários`;
+        emptyEl.style.display = visiveis === 0 ? 'block' : 'none';
+      });
+    });
+
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightboxImg');
+    const lbCap = document.getElementById('lightboxCap');
+    const lbClose = document.getElementById('lightboxClose');
+
+    document.querySelectorAll('figure img').forEach((img) => {
+      img.addEventListener('click', () => {
+        lbImg.src = img.src;
+        lbImg.alt = img.alt;
+        lbCap.textContent = img.alt;
+        lb.classList.add('open');
+      });
+    });
+
+    function fecharLb() { lb.classList.remove('open'); }
+    lbClose.addEventListener('click', fecharLb);
+    lb.addEventListener('click', (e) => { if (e.target === lb) fecharLb(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharLb(); });
+  </script>
+</body>
+</html>

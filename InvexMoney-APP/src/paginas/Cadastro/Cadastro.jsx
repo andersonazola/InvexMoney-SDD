@@ -2,9 +2,11 @@ import { useNavigate, Link } from "react-router-dom";
 import { Form } from "react-bootstrap";
 import { useState } from "react";
 import { IoIosEye, IoIosEyeOff } from "react-icons/io";
+import { FiUser, FiMail, FiLock } from "react-icons/fi";
 import { useAlert } from "../../componentes/Alert/AlertContext";
 import UsuarioAPI from "../../Services/usuarioAPI";
-import style from "./Cadastro.module.css";
+import { AuthLayout } from "../../componentes/AuthLayout/AuthLayout";
+import style from "../../componentes/AuthLayout/AuthLayout.module.css";
 
 export function Cadastro() { // declarando o componente
     const { mostrarAlerta } = useAlert();
@@ -59,25 +61,36 @@ export function Cadastro() { // declarando o componente
 
 
     return (
-        <div className={style.cadastro_conteudo}>
-            <div className={style.cadastro_formulario}>
-                <h1 className={style.titulo}>Faça seu cadastro</h1>
-                <Form onSubmit={handleCadastro}>
-                    <Form.Group controlId="formNome" className={style.grupo_campo}>
-                        <Form.Label>Nome</Form.Label>
+        <AuthLayout
+            titulo="Crie sua conta"
+            subtitulo="Preencha os dados abaixo para começar."
+        >
+            <Form onSubmit={handleCadastro}>
+                <Form.Group controlId="formNome" className={style.grupo_campo}>
+                    <Form.Label className={style.rotulo}>Nome completo</Form.Label>
+                    <div className={style.campo_com_icone}>
+                        <span className={style.icone_input} aria-hidden="true">
+                            <FiUser />
+                        </span>
                         <Form.Control
                             type="text"
-                            placeholder="Digite seu nome"
+                            placeholder="Digite seu nome completo"
                             name="nome"
                             value={nome}
                             onChange={(e) => setNome(e.target.value)}
                             maxLength={100}
                             required
+                            className={`${style.campo_input} ${style.campo_input_com_icone}`}
                         />
-                    </Form.Group>
+                    </div>
+                </Form.Group>
 
-                    <Form.Group controlId="formEmail" className={style.grupo_campo}>
-                        <Form.Label>E-mail</Form.Label>
+                <Form.Group controlId="formEmail" className={style.grupo_campo}>
+                    <Form.Label className={style.rotulo}>E-mail</Form.Label>
+                    <div className={style.campo_com_icone}>
+                        <span className={style.icone_input} aria-hidden="true">
+                            <FiMail />
+                        </span>
                         <Form.Control
                             type="email"
                             placeholder="Digite seu e-mail"
@@ -86,48 +99,64 @@ export function Cadastro() { // declarando o componente
                             onChange={(e) => setEmail(e.target.value)}
                             maxLength={100}
                             required
+                            className={`${style.campo_input} ${style.campo_input_com_icone}`}
                         />
-                    </Form.Group>
+                    </div>
+                </Form.Group>
 
-                    <Form.Group controlId="formSenha" className={style.grupo_campo}>
-                        <Form.Label>Senha</Form.Label>
-                        <div className={style.campo_senha}>
-                            <Form.Control
-                                type={verSenha}
-                                placeholder="******"
-                                name="senha"
-                                value={senha}
-                                onChange={(e) => setSenha(e.target.value)}
-                                maxLength={50}
-                                required
-                            />
-                            <button type="button" onClick={handleSenha} className={style.botao_verSenha}>
-                                {verSenha === 'password' ? <IoIosEyeOff /> : <IoIosEye />}
-                            </button>
-                        </div>
-                    </Form.Group>
-
-                    <Form.Group controlId="formConfirmarSenha" className={style.grupo_campo}>
-                        <Form.Label>Confirmar senha</Form.Label>
+                <Form.Group controlId="formSenha" className={style.grupo_campo}>
+                    <Form.Label className={style.rotulo}>Senha</Form.Label>
+                    <div className={`${style.campo_senha} ${style.campo_com_icone}`}>
+                        <span className={style.icone_input} aria-hidden="true">
+                            <FiLock />
+                        </span>
                         <Form.Control
                             type={verSenha}
-                            placeholder="******"
+                            placeholder="Crie uma senha forte"
+                            name="senha"
+                            value={senha}
+                            onChange={(e) => setSenha(e.target.value)}
+                            maxLength={50}
+                            required
+                            className={`${style.campo_input} ${style.campo_input_com_icone} ${style.campo_senha_input}`}
+                        />
+                        <button
+                            type="button"
+                            onClick={handleSenha}
+                            className={style.botao_ver_senha}
+                            aria-label={verSenha === "password" ? "Mostrar senha" : "Ocultar senha"}
+                        >
+                            {verSenha === 'password' ? <IoIosEyeOff aria-hidden="true" /> : <IoIosEye aria-hidden="true" />}
+                        </button>
+                    </div>
+                </Form.Group>
+
+                <Form.Group controlId="formConfirmarSenha" className={style.grupo_campo}>
+                    <Form.Label className={style.rotulo}>Confirmar senha</Form.Label>
+                    <div className={style.campo_com_icone}>
+                        <span className={style.icone_input} aria-hidden="true">
+                            <FiLock />
+                        </span>
+                        <Form.Control
+                            type={verSenha}
+                            placeholder="Confirme sua senha"
                             name="confirmarSenha"
                             value={confirmarSenha}
                             onChange={(e) => setConfirmarSenha(e.target.value)}
                             maxLength={50}
                             required
+                            className={`${style.campo_input} ${style.campo_input_com_icone}`}
                         />
-                    </Form.Group>
+                    </div>
+                </Form.Group>
 
-                    <button type="submit" className={style.botao_novo}>Criar conta</button>
+                <button type="submit" className={style.botao_submit}>Criar conta</button>
 
-                    <p className={style.texto_cadastro}>
-                        Já tem conta?{" "}
-                        <Link to="/" className={style.link_cadastro}>Entrar</Link>
-                    </p>
-                </Form>
-            </div>
-        </div>
+                <p className={style.texto_rodape}>
+                    Já tem conta?{" "}
+                    <Link to="/" className={style.link_rodape}>Entre</Link>
+                </p>
+            </Form>
+        </AuthLayout>
     );
 }

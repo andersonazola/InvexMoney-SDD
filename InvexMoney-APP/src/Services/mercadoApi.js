@@ -1,11 +1,9 @@
-import {HTTPClient} from "./client";
-
+import { HTTPClient } from "./client";
 
 const mercadoAPI = {
-    destaques: () => HTTPClient.get("/Brapi/DestaquesDoDia"),
-    selic: () => HTTPClient.get("/BancoCentral/ObterSelic"),
-    ipca: () => HTTPClient.get("/BancoCentral/ObterIpca"),
-    dolar: () => HTTPClient.get("/BancoCentral/ObterPtax"),
+    indicadores: () => HTTPClient.get("/Mercado/Indicadores"),
+    destaques: () => HTTPClient.get("/Mercado/Destaques"),
+    buscarAtivos: (termo) => HTTPClient.get("/Mercado/Buscar", { params: { termo } }),
     ultimoRelatorio: () => HTTPClient.get("/Relatorio/UltimoRelatorio"),
     gerarRelatorio: () => HTTPClient.get("/Relatorio/GerarRelatorio"),
 };

@@ -1,31 +1,67 @@
-import { Card, ListGroup } from "react-bootstrap";
+import { FiTrendingDown, FiTrendingUp } from "react-icons/fi";
 import { moeda, percentual } from "../../Services/formatadores";
+import style from "./Destaques.module.css";
 
-export function ListaDestaques({ titulo, ativos = [], onSelecionar }) {
+export function ListaDestaques({ titulo, tipo = "alta", rotuloPeriodo = "Hoje", ativos = [], onSelecionar }) {
+    const ehAlta = tipo === "alta";
+
     return (
-        <Card className="h-100">
-            <Card.Header>{titulo}</Card.Header>
-            <ListGroup variant="flush">
-                {ativos.map((a) => (
-                    <ListGroup.Item
-                        action
-                        key={a.ticker}
-                        onClick={() => onSelecionar(a)}
-                        className="d-flex justify-content-between align-items-center"
+        <article className={style.card}>
+            <div className={style.cabecalho}>
+                <div className={style.titulo_grupo}>
+                    <span
+                        className={`${style.icone_badge} ${ehAlta ? style.icone_alta : style.icone_queda}`}
+                        aria-hidden="true"
                     >
-                        <span>
-                            <strong>{a.ticker}</strong>{" "}
-                            <small className="text-muted">{a.nome}</small>
-                        </span>
-                        <span>
-                            {moeda(a.preco)}{" "}
-                            <span className={a.variacao >= 0 ? "text-success" : "text-danger"}>
-                                {percentual(a.variacao)}
-                            </span>
-                        </span>
-                    </ListGroup.Item>
-                ))}
-            </ListGroup>
-        </Card>
+                        {ehAlta ? <FiTrendingUp /> : <FiTrendingDown />}
+                    </span>
+                    <h2 className={style.titulo}>{titulo}</h2>
+                </div>
+                <span className={style.periodo}>{rotuloPeriodo}</span>
+            </div>
+
+            {ativos.length === 0 ? (
+                <p className={style.vazio}>Nenhum ativo disponível neste ranking.</p>
+            ) : (
+                <ul className={style.lista}>
+                    {ativos.map((ativo, indice) => {
+                        const variacao = Number(ativo.variacao) || 0;
+                        const varPositiva = variacao > 0;
+                        const varNegativa = variacao < 0;
+                        const classeVar = varPositiva
+                            ? style.var_alta
+                            : varNegativa
+                                ? style.var_queda
+                                : style.var_neutra;
+
+                        return (
+                            <li key={ativo.ticker} className={style.item_li}>
+                                <button
+                                    type="button"
+                                    className={style.item_botao}
+                                    onClick={() => onSelecionar(ativo)}
+                                >
+                                    <span className={style.posicao}>{indice + 1}</span>
+
+                                    <span className={style.info_ativo}>
+                                        <span className={style.ticker}>{ativo.ticker}</span>
+                                        <span className={style.nome}>{ativo.nome}</span>
+                                    </span>
+
+                                    <span className={style.lado_direito}>
+                                        <span className={style.preco}>{moeda(ativo.preco)}</span>
+                                        <span className={`${style.variacao} ${classeVar}`}>
+                                            {varPositiva && <FiTrendingUp aria-hidden="true" />}
+                                            {varNegativa && <FiTrendingDown aria-hidden="true" />}
+                                            {percentual(variacao)}
+                                        </span>
+                                    </span>
+                                </button>
+                            </li>
+                        );
+                    })}
+                </ul>
+            )}
+        </article>
     );
 }

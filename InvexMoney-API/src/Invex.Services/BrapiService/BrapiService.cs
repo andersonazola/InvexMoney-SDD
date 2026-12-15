@@ -12,15 +12,17 @@ public class BrapiService : IBrapiService
 
     private readonly HttpClient _client;
 
-    public BrapiService(IConfiguration config)
+    public BrapiService(HttpClient client, IConfiguration config)
     {
-        _client = new HttpClient
-        {
-            BaseAddress = new Uri("https://brapi.dev/"),
-            Timeout = TimeSpan.FromSeconds(60)
-        };
+        _client = client;
+        _client.BaseAddress = new Uri("https://brapi.dev/");
+        _client.Timeout = TimeSpan.FromSeconds(60);
 
-        _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", config["Brapi:Token"]);
+        var token = config["Brapi:Token"];
+        if (!string.IsNullOrWhiteSpace(token))
+        {
+            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        }
     }
 
     public async Task<List<TickerResponse>> ObterAtivosAsync(int limite)
@@ -38,7 +40,24 @@ public class BrapiService : IBrapiService
         {
             throw new Exception($"Falha interna, {ex.Message}");
         }
-           
+    }
+
+    public async Task<BrapiQuoteItemResponse?> ObterIndiceAsync(string simbolo)
+    {
+        try
+        {
+            var simboloUrl = Uri.EscapeDataString(simbolo);
+            var response = await _client.GetFromJsonAsync<BrapiQuoteResponse>($"/api/quote/{simboloUrl}");
+            return response?.Results?.FirstOrDefault();
+        }
+        catch (UnauthorizedAccessException)
+        {
+            throw new UnauthorizedAccessException("Você não tem permissão para executar esse método");
+        }
+        catch (Exception ex)
+        {
+            throw new Exception($"Falha interna ao consultar índice {simbolo}, {ex.Message}", ex);
+        }
     }
 
 }

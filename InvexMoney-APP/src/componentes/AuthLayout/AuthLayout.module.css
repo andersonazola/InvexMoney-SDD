@@ -1,0 +1,357 @@
+.auth_pagina {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    box-sizing: border-box;
+    color: #f8fafc;
+    background-color: #091120;
+    overflow-x: hidden;
+}
+
+.auth_card {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    background-color: #091120;
+}
+
+.painel_esquerdo {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    padding: 48px 56px;
+    box-shadow: 12px 0 32px rgba(0, 0, 0, 0.45);
+    background-image:
+        linear-gradient(155deg, rgba(10, 26, 52, 0.78) 0%, rgba(7, 19, 39, 0.87) 62%, rgba(6, 15, 31, 0.94) 100%),
+        url("../../assets/auth-predios.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.esquerdo_conteudo {
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 36px;
+}
+
+.marca {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding-right: 12px;
+}
+
+.marca_mobile {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.logo {
+    height: 84px;
+    width: auto;
+    display: block;
+}
+
+.nome_marca {
+    font-size: 52px;
+    letter-spacing: 1.2px;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.nome_invex {
+    color: #38bdf8;
+    font-weight: 700;
+}
+
+.nome_money {
+    color: #e2e8f0;
+    font-weight: 500;
+}
+
+.destaque_institucional {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 18px;
+}
+
+.headline {
+    margin: 0;
+    font-size: clamp(1.75rem, 2.35vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.4px;
+    color: #f8fafc;
+}
+
+.headline_destaque {
+    color: #38bdf8;
+}
+
+.barra_destaque {
+    width: 48px;
+    height: 3px;
+    border-radius: 999px;
+    background-color: #38bdf8;
+    display: block;
+}
+
+.descricao_institucional {
+    margin: 0;
+    font-size: 15.5px;
+    line-height: 1.55;
+    color: #cbd5e1;
+    max-width: 400px;
+}
+
+.painel_direito {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-width: 0;
+    padding: 48px 44px;
+    background: linear-gradient(180deg, #0b1426 0%, #091120 100%);
+}
+
+.direito_conteudo {
+    width: 100%;
+    max-width: 490px;
+}
+
+.cabecalho_formulario {
+    margin-bottom: 28px;
+    text-align: center;
+}
+
+.titulo {
+    margin: 0 0 8px;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+    color: #f8fafc;
+}
+
+.subtitulo {
+    margin: 0;
+    font-size: 15px;
+    color: #94a3b8;
+    line-height: 1.45;
+}
+
+/* Estilos compartilhados dos formulários (sobrescreve Bootstrap 5 para tema escuro) */
+.grupo_campo {
+    margin-bottom: 18px;
+}
+
+.rotulo {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: #cbd5e1;
+    margin-bottom: 7px;
+}
+
+.campo_com_icone {
+    position: relative;
+}
+
+.icone_input {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #64748b;
+    font-size: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    transition: color 0.15s ease;
+}
+
+.campo_com_icone:focus-within .icone_input {
+    color: #38bdf8;
+}
+
+.campo_input {
+    background-color: #111c30 !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    border-radius: 10px !important;
+    color: #f8fafc !important;
+    padding: 14px 16px !important;
+    font-size: 15px !important;
+    line-height: 1.4 !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.campo_input_com_icone {
+    padding-left: 46px !important;
+}
+
+.campo_input::placeholder {
+    color: #64748b !important;
+    opacity: 1;
+}
+
+.campo_input:focus {
+    background-color: #16243d !important;
+    border-color: #38bdf8 !important;
+    color: #f8fafc !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18) !important;
+    outline: none;
+}
+
+.campo_input:-webkit-autofill,
+.campo_input:-webkit-autofill:hover,
+.campo_input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #f8fafc !important;
+    box-shadow: 0 0 0 1000px #131f35 inset !important;
+    caret-color: #f8fafc;
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+.campo_senha {
+    position: relative;
+}
+
+.campo_senha_input {
+    padding-right: 46px !important;
+}
+
+.botao_ver_senha {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    color: #94a3b8;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.botao_ver_senha:hover {
+    color: #f8fafc;
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+.botao_ver_senha:focus-visible,
+.botao_submit:focus-visible,
+.link_rodape:focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 2px;
+}
+
+.botao_submit {
+    display: block;
+    width: 100%;
+    padding: 14px 18px;
+    margin-top: 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(56, 189, 248, 0.34);
+    background: linear-gradient(135deg, #254f85 0%, #1c3f6e 100%);
+    color: #f8fafc;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(15, 38, 74, 0.45);
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+.botao_submit:hover {
+    background: linear-gradient(135deg, #2d5e9c 0%, #234c82 100%);
+    border-color: rgba(56, 189, 248, 0.6);
+    box-shadow: 0 10px 28px rgba(37, 79, 133, 0.45);
+}
+
+.botao_submit:active {
+    transform: translateY(1px);
+}
+
+.texto_rodape {
+    margin: 20px 0 0;
+    text-align: center;
+    font-size: 13.5px;
+    color: #94a3b8;
+}
+
+.link_rodape {
+    color: #38bdf8;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    border-radius: 4px;
+    transition: color 0.15s ease;
+}
+
+.link_rodape:hover {
+    color: #7dd3fc;
+}
+
+@media (max-width: 768px) {
+    .auth_pagina {
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: radial-gradient(circle at top center, #0e1e36 0%, #07101d 55%, #050a14 100%);
+    }
+
+    .auth_card {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 440px;
+        min-height: auto;
+        border-radius: 18px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.11);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .painel_esquerdo {
+        display: none;
+    }
+
+    .marca_mobile {
+        display: flex;
+    }
+
+    .logo {
+        height: 44px;
+    }
+
+    .nome_marca {
+        font-size: 24px;
+    }
+
+    .painel_direito {
+        padding: 28px 22px;
+    }
+
+    .titulo {
+        font-size: 25px;
+    }
+}

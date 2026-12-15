@@ -1,59 +1,143 @@
-import { useEffect, useState } from "react";
-import { Card } from "react-bootstrap";
-import mercadoAPI from "../../Services/MercadoApi";
-import { moeda, numero } from "../../Services/formatadores";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { FiRefreshCw, FiTrendingDown, FiTrendingUp } from "react-icons/fi";
+import mercadoAPI from "../../Services/mercadoApi";
+import { horaLocal, inteiro, moeda, numero, percentual } from "../../Services/formatadores";
+import style from "./Indicadores.module.css";
 
-const intervalo = 30 * 60 * 1000; // 30 minutos
+const INTERVALO_MS = 30 * 60 * 1000; // 30 minutos
+
+function formatarValor(indicador) {
+    if (!indicador.disponivel || indicador.valor == null) {
+        return "Indisponível";
+    }
+    if (indicador.unidade === "BRL") return moeda(indicador.valor);
+    if (indicador.unidade === "%") return `${numero(indicador.valor)}%`;
+    if (indicador.unidade === "PTS") return inteiro(indicador.valor);
+    return numero(indicador.valor);
+}
 
 export function Indicadores() {
-    const [dados, setDados] = useState(null);
+    const [indicadores, setIndicadores] = useState([]);
+    const [carregando, setCarregando] = useState(true);
+    const [erroInicial, setErroInicial] = useState(false);
+    const [desatualizado, setDesatualizado] = useState(false);
     const [atualizadoEm, setAtualizadoEm] = useState(null);
+    const temDadosRef = useRef(false);
 
-    useEffect(() => {
-        async function carregar() {
-            try {
-                const [selic, ipca, dolar] = await Promise.all([
-                    mercadoAPI.selic(),
-                    mercadoAPI.ipca(),
-                    mercadoAPI.dolar(),
-                ]);
-                // vai devolver uma lista com um 1 valor
-                setDados({ selic: selic.data[0], ipca: ipca.data[0], dolar: dolar.data[0] });
-                setAtualizadoEm(new Date());
-            } catch {
-
+    const buscarIndicadores = useCallback(async () => {
+        try {
+            const resposta = await mercadoAPI.indicadores();
+            const lista = resposta.data?.indicadores ?? [];
+            setIndicadores(lista);
+            if (lista.length > 0) {
+                temDadosRef.current = true;
             }
+            setAtualizadoEm(new Date());
+            setErroInicial(false);
+            setDesatualizado(false);
+        } catch {
+            if (temDadosRef.current) {
+                setDesatualizado(true);
+            } else {
+                setErroInicial(true);
+            }
+        } finally {
+            setCarregando(false);
         }
-
-        carregar();
-        const id = setInterval(carregar, intervalo);
-        return () => clearInterval(id);
     }, []);
 
-    const itens = [
-        {rotulo: "Dólar", valor: dados? moeda(dados.dolar): "-"},
-        {rotulo:"Selic (a.a)", valor: dados? `${numero(dados.selic)}%`: "-"},
-        {rotulo: "Ipca (12 meses)", valor: dados? `${numero(dados.ipca)}%`: "-"},
-    ];
+    useEffect(() => {
+        const idInicial = setTimeout(() => buscarIndicadores(), 0);
+        const idIntervalo = setInterval(() => buscarIndicadores(), INTERVALO_MS);
+        return () => {
+            clearTimeout(idInicial);
+            clearInterval(idIntervalo);
+        };
+    }, [buscarIndicadores]);
 
+    function tentarNovamente() {
+        setCarregando(true);
+        setErroInicial(false);
+        buscarIndicadores();
+    }
+
+    if (carregando) {
+        return (
+            <section className={style.secao} aria-label="Carregando indicadores econômicos">
+                <div className={style.grade}>
+                    {[0, 1, 2, 3].map((idx) => (
+                        <div key={idx} className={`${style.card} ${style.esqueleto_card}`}>
+                            <div className={style.esqueleto_rotulo} />
+                            <div className={style.esqueleto_valor} />
+                            <div className={style.esqueleto_rodape} />
+                        </div>
+                    ))}
+                </div>
+            </section>
+        );
+    }
+
+    if (erroInicial) {
+        return (
+            <section className={style.secao} aria-label="Indicadores econômicos">
+                <div className={style.erro_bloco} role="alert">
+                    <span>Não foi possível carregar os indicadores econômicos.</span>
+                    <button type="button" className={style.botao_tentar} onClick={tentarNovamente}>
+                        <FiRefreshCw aria-hidden="true" />
+                        Tentar novamente
+                    </button>
+                </div>
+            </section>
+        );
+    }
 
     return (
-        <Card className="mb-4">
-            <Card.Body className="d-flex flex-wrap align-items-center gap-4">
-                {itens.map((i) => (
-                    <div key={i.rotulo}>
-                        <div className="text-muted small">{i.rotulo}</div>
-                        <div className="fw-bold fs-5">{i.valor}</div>
-                    </div>
-                ))}
-                <div className="ms-auto text-muted small">
-                    {atualizadoEm && 
-                    `atualizado ${atualizadoEm.toLocaleTimeString("pt-BR", {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                    })}`}
+        <section className={style.secao} aria-label="Indicadores econômicos">
+            {desatualizado && atualizadoEm && (
+                <div className={style.aviso_desatualizado} role="status">
+                    Indicadores desatualizados · última atualização às {horaLocal(atualizadoEm)}
                 </div>
-            </Card.Body>
-        </Card>
+            )}
+
+            <div className={style.grade}>
+                {indicadores.map((item) => {
+                    const temVariacao = item.disponivel && item.variacao != null;
+                    const ehAlta = temVariacao && item.variacao > 0;
+                    const ehQueda = temVariacao && item.variacao < 0;
+                    const classeVar = ehAlta
+                        ? style.var_alta
+                        : ehQueda
+                            ? style.var_queda
+                            : style.var_neutra;
+
+                    return (
+                        <article key={item.codigo || item.nome} className={style.card}>
+                            <p className={style.rotulo}>{item.nome}</p>
+                            <p className={`${style.valor} ${!item.disponivel ? style.valor_indisponivel : ""}`}>
+                                {formatarValor(item)}
+                            </p>
+
+                            {!item.disponivel ? (
+                                <p className={style.subtexto}>Fonte temporariamente indisponível</p>
+                            ) : temVariacao ? (
+                                <p className={`${style.variacao} ${classeVar}`}>
+                                    {ehAlta && <FiTrendingUp aria-hidden="true" />}
+                                    {ehQueda && <FiTrendingDown aria-hidden="true" />}
+                                    <span>{percentual(item.variacao)}</span>
+                                </p>
+                            ) : (
+                                <p className={style.subtexto}>
+                                    {item.dataReferencia
+                                        ? `Ref. ${item.dataReferencia}`
+                                        : atualizadoEm
+                                            ? `Atualizado às ${horaLocal(atualizadoEm)}`
+                                            : "Atualizado hoje"}
+                                </p>
+                            )}
+                        </article>
+                    );
+                })}
+            </div>
+        </section>
     );
 }

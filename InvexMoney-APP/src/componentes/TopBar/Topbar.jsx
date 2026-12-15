@@ -2,8 +2,9 @@ import { Link, NavLink } from "react-router-dom";
 import { MdLogout } from "react-icons/md";
 import { FaChartLine, FaBriefcase } from "react-icons/fa";
 import { limparSessao, obterUsuario } from "../../Services/sessao";
-import logo from "../../assets/logo.png"; 
-import style from "./Topbar.module.css";
+import { iniciaisUsuario } from "../../Services/formatadores";
+import logo from "../../assets/logo.png";
+import style from "./TopBar.module.css";
 
 function classeLink({ isActive }) {
     return isActive ? `${style.link_menu} ${style.link_menu_ativo}` : style.link_menu;
@@ -11,6 +12,7 @@ function classeLink({ isActive }) {
 
 export function Topbar({ children }) {
     const usuario = obterUsuario();
+    const iniciais = iniciaisUsuario(usuario?.nome);
 
     function deslogar() {
         limparSessao();
@@ -18,7 +20,7 @@ export function Topbar({ children }) {
 
     return (
         <div>
-            <div className={style.topbar_conteudo}>
+            <header className={style.topbar_conteudo}>
                 <div className={style.area_esquerda}>
                     <Link to="/home" className={style.marca}>
                         <img src={logo} alt="InvexMoney" className={style.logo} />
@@ -29,24 +31,37 @@ export function Topbar({ children }) {
                     </Link>
                 </div>
 
-                <nav className={style.menu_topo}>
+                <nav className={style.menu_topo} aria-label="Navegação principal">
                     <NavLink to="/home" className={classeLink}>
-                        <FaChartLine />
+                        <FaChartLine aria-hidden="true" />
                         <span className={style.texto_link}>Mercado</span>
                     </NavLink>
                     <NavLink to="/portifolio" className={classeLink}>
-                        <FaBriefcase />
+                        <FaBriefcase aria-hidden="true" />
                         <span className={style.texto_link}>Portfólio</span>
                     </NavLink>
                 </nav>
 
                 <div className={style.area_usuario}>
-                    <span className={style.nome_usuario}>{usuario?.nome}</span>
-                    <Link to="/" replace className={style.botao_deslogar} onClick={deslogar} title="Sair">
-                        <MdLogout />
+                    <div className={style.info_usuario}>
+                        <span className={style.nome_usuario}>{usuario?.nome || "Usuário"}</span>
+                        <span className={style.subtitulo_usuario}>Investidor</span>
+                    </div>
+                    <span className={style.avatar_usuario} aria-hidden="true">
+                        {iniciais}
+                    </span>
+                    <Link
+                        to="/"
+                        replace
+                        className={style.botao_deslogar}
+                        onClick={deslogar}
+                        title="Sair"
+                        aria-label="Sair da conta"
+                    >
+                        <MdLogout aria-hidden="true" />
                     </Link>
                 </div>
-            </div>
+            </header>
 
             <div className={style.pagina_conteudo}>
                 {children}

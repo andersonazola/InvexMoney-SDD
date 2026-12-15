@@ -4,21 +4,21 @@
     "type": "split",
     "children": [
       {
-        "id": "15858c8f6db733dd",
+        "id": "56f1fa011fbc3c79",
         "type": "tabs",
         "children": [
           {
-            "id": "dfea318a7650d261",
+            "id": "c9d94fed2186c762",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "personas/po.md",
+                "file": "docs/demandas/INV-002-Refatoracao-telaCadastro-telaLogin/06-plan.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "po"
+              "title": "06-plan"
             }
           }
         ]
@@ -99,7 +99,6 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "personas/po.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -118,7 +117,6 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "personas/po.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
@@ -161,7 +159,6 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "personas/po.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -188,21 +185,53 @@
       "bases:Criar nova base": false
     }
   },
-  "active": "dfea318a7650d261",
+  "active": "c9d94fed2186c762",
   "lastOpenFiles": [
-    "InvexMoney-API/src/Invex.Services/obj/Debug/net8.0/Invex.Services.csproj.AssemblyReference.cache",
-    "InvexMoney-API/src/Invex.Services/obj/b2e6ed48-225d-46ac-a582-fb96ec5d357a.tmp",
-    "InvexMoney-APP/src/componentes/TopBar/TopBar.module.css",
-    "InvexMoney-APP/src/componentes/TopBar/Topbar.jsx",
-    "InvexMoney-APP/src/componentes/TopBar",
-    "InvexMoney-APP/src/componentes/Indicadores/Indicadores.jsx",
-    "InvexMoney-APP/src/componentes/Indicadores",
-    "InvexMoney-APP/src/componentes/Destaques/Destaques.jsx",
-    "InvexMoney-APP/src/componentes/Destaques",
-    "InvexMoney-APP/src/paginas/Portifolio/Portifolio.jsx",
-    "InvexMoney-APP/src/paginas/Portifolio/Portifolio.module.css",
-    "InvexMoney-APP/src/assets/logo.png",
-    "InvexMoney-APP/src/assets/Home-InvexMoney.png",
-    "personas/aspnet-core.md"
+    "docs/demandas/INV-003-Implementação-endpoints-portifolio",
+    "docs/demandas/INV-002-Refatoracao-telaCadastro-telaLogin/10-entrega.md",
+    "docs/demandas/INV-002-Refatoracao-telaCadastro-telaLogin/08-validacao.md",
+    "InvexMoney-APP/dist/assets/auth-predios-jQ909mWC.jpg",
+    "InvexMoney-APP/dist/assets/Home-InvexMoney-Ce52qPco.png",
+    "InvexMoney-APP/dist/assets/logo-BU5mp6Su.png",
+    "InvexMoney-APP/dist/assets/index-DKT5mlRg.css",
+    "InvexMoney-APP/dist/assets/index-D8jl7yFr.js",
+    "InvexMoney-APP/dist/assets",
+    "InvexMoney-APP/dist/assets/index-iwtzEC8D.css",
+    "InvexMoney-APP/dist/assets/index-DxQBY9LR.js",
+    "InvexMoney-APP/dist/assets/index-neRLilXU.css",
+    "InvexMoney-APP/dist/assets/index-9BpqMiQV.js",
+    "InvexMoney-APP/dist/assets/index-C4YWpxpv.css",
+    "InvexMoney-APP/dist/assets/index-cw9XF0Qe.js",
+    "InvexMoney-APP/dist/assets/index-CbyaxLnc.css",
+    "docs/demandas/INV-002-Refatoracao-telaCadastro-telaLogin/evidencias/cadastro-mobile.png",
+    "docs/demandas/INV-002-Refatoracao-telaCadastro-telaLogin/evidencias/login-mobile.png",
+    "docs/demandas/INV-002-Refatoracao-telaCadastro-telaLogin/evidencias/cadastro-desktop.png",
+    "docs/demandas/INV-002-Refatoracao-telaCadastro-telaLogin/evidencias/login-desktop.png",
+    "InvexMoney-APP/src/assets/auth-predios.jpg",
+    "docs/demandas/INV-002-Refatoracao-telaCadastro-telaLogin/05-analise-de-impacto.md",
+    "docs/demandas/INV-002-Refatoracao-telaCadastro-telaLogin/04-exploracao-repositorio.md",
+    "docs/demandas/INV-002-Refatoracao-telaCadastro-telaLogin/prototipo/fundo-arquitetura.jpg",
+    "docs/demandas/INV-002-Refatoracao-telaCadastro-telaLogin/prototipo/prototipo-02-cadastro.jpg",
+    "docs/demandas/INV-002-Refatoracao-telaCadastro-telaLogin/06-plan.md",
+    "docs/demandas/INV-002-Refatoracao-telaCadastro-telaLogin/01-entendimento.md",
+    "docs/demandas/INV-002-Refatoracao-telaCadastro-telaLogin/03-criterios-de-aceite.md",
+    "docs/demandas/INV-002-Refatoracao-telaCadastro-telaLogin/02-historia-rica.md",
+    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/06-Testes-realizados.md",
+    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/01-entendimento.md",
+    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/05-Plano-de-execucao.md",
+    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/04-planejamento.md",
+    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/03-analise-de-impacto.md",
+    "docs/demandas/INV-001-Refatoracao-TelaDeMercado/02-exploracao-repositorio.md",
+    "docs/architecture.md",
+    "docs/backlog.md",
+    "personas/tech-lead.md",
+    "personas/react.md",
+    "personas/debugger.md",
+    "personas/po.md",
+    "personas/qa.md",
+    "personas/aspnet-core.md",
+    "docs/ui.md",
+    "docs/product.md",
+    "docs/demandas/_modelo/10-entrega.md"
   ]
 }
