@@ -342,7 +342,7 @@ public class PortifolioApplication : IPortifolioApplication
             decimal fluxoLiquido = 0m;
             if (dataAnterior.HasValue)
             {
-                fluxoLiquido = CalcularFluxoLiquidoNoIntervalo(transacoesRv, aplicacoesRf, dataAnterior.Value, dataAtual);
+                fluxoLiquido = CalcularFluxoLiquidoNoIntervalo(transacoesRv, aplicacoesRf, dataAnterior.Value, dataAtual, seriesBcb);
             }
 
             pontosDiarios.Add(new PontoValorDiario
@@ -429,9 +429,10 @@ public class PortifolioApplication : IPortifolioApplication
             throw new ArgumentException("Ticker é obrigatório.");
 
         var tickerLimpo = request.Ticker.Trim().ToUpperInvariant();
-        var nomeAtivo = await ValidarEObterNomeAtivoB3Async(tickerLimpo);
-
         var hojeBrasilia = ObterHojeBrasilia();
+        ValidarDadosBasicosTransacao(tickerLimpo, request, hojeBrasilia);
+
+        var nomeAtivo = await ValidarEObterNomeAtivoB3Async(tickerLimpo);
         var agoraUtc = _timeProvider.GetUtcNow().UtcDateTime;
 
         var novaTransacao = new TransacaoRendaVariavel(
@@ -476,12 +477,12 @@ public class PortifolioApplication : IPortifolioApplication
 
         var tickerAnterior = existente.Ticker;
         var tickerNovo = request.Ticker.Trim().ToUpperInvariant();
+        var hojeBrasilia = ObterHojeBrasilia();
+        ValidarDadosBasicosTransacao(tickerNovo, request, hojeBrasilia);
 
         var nomeAtivo = string.Equals(tickerAnterior, tickerNovo, StringComparison.OrdinalIgnoreCase)
             ? existente.NomeAtivo
             : await ValidarEObterNomeAtivoB3Async(tickerNovo);
-
-        var hojeBrasilia = ObterHojeBrasilia();
 
         // Atualiza a cópia em memória e valida a consistência cronológica antes de gravar no banco (CA-07).
         existente.Atualizar(
@@ -948,7 +949,11 @@ public class PortifolioApplication : IPortifolioApplication
                 }
             }
 
-            _cache.Set(chaveCache, convertidos, TempoCacheHistorico);
+            if (convertidos.Count > 0)
+            {
+                _cache.Set(chaveCache, convertidos, TempoCacheHistorico);
+            }
+
             return new ResultadoSerieDiaria { Registros = convertidos, Disponivel = true };
         }
         catch (Exception ex)
@@ -990,7 +995,11 @@ public class PortifolioApplication : IPortifolioApplication
                 }
             }
 
-            _cache.Set(chaveCache, convertidos, TempoCacheHistorico);
+            if (convertidos.Count > 0)
+            {
+                _cache.Set(chaveCache, convertidos, TempoCacheHistorico);
+            }
+
             return new ResultadoSerieMensal { Registros = convertidos, Disponivel = true };
         }
         catch (Exception ex)
@@ -1207,7 +1216,8 @@ public class PortifolioApplication : IPortifolioApplication
         List<TransacaoRendaVariavel> transacoesRv,
         List<AplicacaoRendaFixa> aplicacoesRf,
         DateTime dataAnteriorExclusiva,
-        DateTime dataAtualInclusiva)
+        DateTime dataAtualInclusiva,
+        SeriesBancoCentralCarregadas seriesBcb)
     {
         decimal fluxo = 0m;
 
@@ -1234,11 +1244,31 @@ public class PortifolioApplication : IPortifolioApplication
             {
                 var dataResg = rf.DataResgate.Value.Date;
                 if (dataResg > dataAnteriorExclusiva && dataResg <= dataAtualInclusiva)
-                    fluxo -= rf.ValorResgatado ?? rf.ValorAplicado;
+                {
+                    // Se ValorResgatado não foi informado, usa o saldo calculado até a data do resgate
+                    // para não gerar queda falsa no desempenho da carteira.
+                    var valorResgate = rf.ValorResgatado ?? CalcularSaldoRendaFixaNoDia(rf, dataResg, seriesBcb, out _);
+                    fluxo -= valorResgate;
+                }
             }
         }
 
         return fluxo;
+    }
+
+    private static void ValidarDadosBasicosTransacao(string tickerLimpo, TransacaoRendaVariavelRequest request, DateTime hojeBrasilia)
+    {
+        if (tickerLimpo.Length > 12)
+            throw new ArgumentException("Ticker deve ter no máximo 12 caracteres.");
+
+        if (request.DataOperacao == default || request.DataOperacao.Date > hojeBrasilia.Date)
+            throw new ArgumentException("Data da operação é inválida ou está no futuro.");
+
+        if (request.Quantidade <= 0m)
+            throw new ArgumentException("Quantidade deve ser maior que zero.");
+
+        if (request.PrecoUnitario <= 0m)
+            throw new ArgumentException("Preço unitário deve ser maior que zero.");
     }
 
     private static CategoriaAtivo ConverterCategoriaRendaVariavel(string categoria)
@@ -1448,13 +1478,20 @@ public class PortifolioApplication : IPortifolioApplication
 
     private static string ExtrairNomeAtivo(BrapiQuoteItemResponse cotacao, string tickerFallback)
     {
+        string nome;
+
         if (!string.IsNullOrWhiteSpace(cotacao.ShortName))
-            return cotacao.ShortName.Trim();
+            nome = cotacao.ShortName.Trim();
+        else if (!string.IsNullOrWhiteSpace(cotacao.LongName))
+            nome = cotacao.LongName.Trim();
+        else
+            nome = tickerFallback;
 
-        if (!string.IsNullOrWhiteSpace(cotacao.LongName))
-            return cotacao.LongName.Trim();
+        // Garante aderência ao limite NVARCHAR(120) da entidade e da coluna no SQL Server.
+        if (nome.Length > 120)
+            return nome.Substring(0, 120);
 
-        return tickerFallback;
+        return nome;
     }
 
     private static DateTime MenorData(DateTime? atual, DateTime candidata)

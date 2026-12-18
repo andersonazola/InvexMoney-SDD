@@ -288,6 +288,62 @@ public class PortifolioConsultasTests
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => sut.ObterResumoAsync(0));
     }
 
+    [Fact]
+    public async Task ObterDesempenhoAsync_NaoDeveGerarQuedaFalsaNoResgateDeRendaFixa_QuandoValorResgatadoForNulo()
+    {
+        // Arrange (Achado 1 do Debugger): CDB Prefixado 12% a.a. aplicado em 01/12 e resgatado em 16/12 sem ValorResgatado informado
+        var rfResgatada = new AplicacaoRendaFixa(
+            1,
+            "CDB Prefixado 12%",
+            TipoAplicacaoRendaFixa.Cdb,
+            TipoIndexadorRendaFixa.Prefixado,
+            12m,
+            10000m,
+            new DateTime(2026, 12, 1),
+            new DateTime(2027, 12, 1),
+            new DateTime(2026, 12, 16),
+            null,
+            HojeBrasilia);
+        typeof(AplicacaoRendaFixa).GetProperty("Id")!.SetValue(rfResgatada, 1);
+
+        _repoMock.Setup(r => r.ListarTransacoesPorUsuarioAsync(1)).ReturnsAsync(new List<TransacaoRendaVariavel>());
+        _repoMock.Setup(r => r.ListarAplicacoesRendaFixaPorUsuarioAsync(1)).ReturnsAsync(new List<AplicacaoRendaFixa> { rfResgatada });
+
+        var sut = CriarSut();
+
+        // Act
+        var desempenho = await sut.ObterDesempenhoAsync(1, "DesdeInicio");
+
+        // Assert: um título prefixado positivo que foi resgatado jamais deve registrar queda artificial
+        Assert.False(desempenho.CarteiraVazia);
+        Assert.Equal(0m, desempenho.MaiorQuedaPercentual);
+        Assert.True(desempenho.MaiorAltaPercentual > 0m);
+    }
+
+    [Fact]
+    public async Task ObterResumoAsync_NaoDeveCachearSerieVaziaDoBancoCentral_QuandoPrimeiraConsultaRetornarVazio()
+    {
+        // Arrange (Achado 4 do Debugger): 1ª chamada BCB retorna vazio (404 temporário); 2ª chamada retorna taxa válida
+        var rf = CriarRendaFixaComId(1, 1, "CDB 100% CDI", TipoIndexadorRendaFixa.PercentualCdi, 100m, 1000m, new DateTime(2026, 12, 14), new DateTime(2027, 12, 14));
+
+        _repoMock.Setup(r => r.ListarTransacoesPorUsuarioAsync(1)).ReturnsAsync(new List<TransacaoRendaVariavel>());
+        _repoMock.Setup(r => r.ListarAplicacoesRendaFixaPorUsuarioAsync(1)).ReturnsAsync(new List<AplicacaoRendaFixa> { rf });
+        _bcbMock.SetupSequence(b => b.ObterRegistrosPorPeriodoAsync(12, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+            .ReturnsAsync(new List<BancoCentralRegistroResponse>())
+            .ReturnsAsync(new List<BancoCentralRegistroResponse> { new() { Data = "15/12/2026", Valor = 1.0m } });
+
+        var sut = CriarSut();
+
+        // Act
+        var primeiroResumo = await sut.ObterResumoAsync(1);
+        var segundoResumo = await sut.ObterResumoAsync(1);
+
+        // Assert: 2ª consulta não ficou presa no cache vazio e refletiu o rendimento de 1% (R$ 1.010,00)
+        Assert.Equal(1000.00m, primeiroResumo.PatrimonioAtual);
+        Assert.Equal(1010.00m, segundoResumo.PatrimonioAtual);
+        _bcbMock.Verify(b => b.ObterRegistrosPorPeriodoAsync(12, It.IsAny<DateTime>(), It.IsAny<DateTime>()), Times.Exactly(2));
+    }
+
     private static AplicacaoRendaFixa CriarRendaFixaComId(
         int id,
         int usuarioId,

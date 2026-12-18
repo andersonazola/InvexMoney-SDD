@@ -263,6 +263,62 @@ public class PortifolioLancamentosTests
         await Assert.ThrowsAsync<KeyNotFoundException>(() => sut.ExcluirAplicacaoRendaFixaAsync(1, 55));
     }
 
+    [Fact]
+    public async Task CadastrarTransacaoAsync_DeveRejeitarQuantidadeInvalidaAntesDeChamarBrapi_MesmoComBrapiIndisponivel()
+    {
+        // Arrange (Achado 2 do Debugger): Brapi fora do ar não deve mascarar erro 400 de payload inválido
+        _brapiMock.Setup(b => b.ObterCotacaoAsync(It.IsAny<string>())).ThrowsAsync(new HttpRequestException("Brapi offline"));
+        var sut = CriarSut();
+
+        var requestInvalido = new TransacaoRendaVariavelRequest
+        {
+            Ticker = "PETR4",
+            Categoria = "Acao",
+            TipoOperacao = "Compra",
+            DataOperacao = new DateTime(2026, 12, 10),
+            Quantidade = 0m,
+            PrecoUnitario = 35m
+        };
+
+        // Act & Assert
+        await Assert.ThrowsAsync<ArgumentException>(() => sut.CadastrarTransacaoAsync(1, requestInvalido));
+        _brapiMock.Verify(b => b.ObterCotacaoAsync(It.IsAny<string>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task CadastrarTransacaoAsync_DeveTruncarNomeAtivoEm120Caracteres_QuandoBrapiRetornarNomeMuitoLongo()
+    {
+        // Arrange (Achado 3 do Debugger): nome vindo da Brapi acima de 120 chars não deve quebrar cadastro válido
+        var nomeGigante = new string('A', 150);
+        _brapiMock.Setup(b => b.ObterCotacaoAsync("BOVA11")).ReturnsAsync(new BrapiQuoteItemResponse
+        {
+            Symbol = "BOVA11",
+            ShortName = "",
+            LongName = nomeGigante,
+            RegularMarketPrice = 125m
+        });
+        _repoMock.Setup(r => r.ListarTransacoesPorTickerAsync(1, "BOVA11")).ReturnsAsync(new List<TransacaoRendaVariavel>());
+        _repoMock.Setup(r => r.CriarTransacaoAsync(It.IsAny<TransacaoRendaVariavel>())).ReturnsAsync(88);
+
+        var sut = CriarSut();
+        var request = new TransacaoRendaVariavelRequest
+        {
+            Ticker = "BOVA11",
+            Categoria = "Etf",
+            TipoOperacao = "Compra",
+            DataOperacao = new DateTime(2026, 12, 10),
+            Quantidade = 5m,
+            PrecoUnitario = 120m
+        };
+
+        // Act
+        var resposta = await sut.CadastrarTransacaoAsync(1, request);
+
+        // Assert
+        Assert.Equal(88, resposta.Id);
+        Assert.Equal(120, resposta.NomeAtivo.Length);
+    }
+
     private static TransacaoRendaVariavel CriarTransacaoComId(
         int id,
         int usuarioId,
