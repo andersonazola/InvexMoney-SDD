@@ -233,6 +233,33 @@ public class PortifolioLancamentosTests
     }
 
     [Fact]
+    public async Task CadastrarAplicacaoRendaFixaAsync_DevePermitirDataVencimentoOpcional()
+    {
+        // Arrange: CDB pós-fixado sem data de vencimento
+        _repoMock.Setup(r => r.CriarAplicacaoRendaFixaAsync(It.IsAny<AplicacaoRendaFixa>())).ReturnsAsync(12);
+        var sut = CriarSut();
+
+        var request = new AplicacaoRendaFixaRequest
+        {
+            NomeTitulo = "CDB Liquidez Diária 100% CDI",
+            TipoAplicacao = "Cdb",
+            TipoIndexador = "PercentualCdi",
+            TaxaContratada = 100m,
+            ValorAplicado = 2500m,
+            DataAplicacao = new DateTime(2026, 10, 1),
+            DataVencimento = null
+        };
+
+        // Act
+        var resposta = await sut.CadastrarAplicacaoRendaFixaAsync(1, request);
+
+        // Assert
+        Assert.Equal(12, resposta.Id);
+        Assert.Null(resposta.DataVencimento);
+        Assert.True(resposta.Ativa);
+    }
+
+    [Fact]
     public async Task CadastrarAplicacaoRendaFixaAsync_DeveRejeitarDadosInvalidosComArgumentException()
     {
         // Arrange (CA-11)

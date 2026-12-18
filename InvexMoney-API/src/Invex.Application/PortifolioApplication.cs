@@ -1444,7 +1444,7 @@ public class PortifolioApplication : IPortifolioApplication
             TaxaContratada = entidade.TaxaContratada,
             ValorAplicado = entidade.ValorAplicado,
             DataAplicacao = entidade.DataAplicacao.Date,
-            DataVencimento = entidade.DataVencimento.Date,
+            DataVencimento = entidade.DataVencimento?.Date,
             DataResgate = entidade.DataResgate?.Date,
             ValorResgatado = entidade.ValorResgatado,
             Ativa = entidade.EstaAberta(),

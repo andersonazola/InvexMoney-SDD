@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INV-004 · Relatório de Validação (Rodada 01)</title>
+  <style>
+    body { font-family: "Segoe UI", Arial, sans-serif; background: #07101d; color: #f8fafc; margin: 0; padding: 28px 20px 48px; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 26px; color: #f8fafc; }
+    .sub { margin: 0 0 22px; color: #94a3b8; font-size: 13.5px; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(34,197,94,.16); color: #22c55e; margin-left: 8px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
+    .kpi { background: rgba(13,23,39,.9); border: 1px solid rgba(255,255,255,.09); border-radius: 14px; padding: 14px 16px; }
+    .kpi span { display: block; font-size: 12px; color: #94a3b8; }
+    .kpi strong { display: block; margin-top: 4px; font-size: 20px; font-family: Consolas, monospace; color: #f8fafc; }
+    h2 { margin: 26px 0 12px; font-size: 18px; color: #38bdf8; border-bottom: 1px solid rgba(56,189,248,.22); padding-bottom: 6px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 13px; background: rgba(13,23,39,.85); border-radius: 12px; overflow: hidden; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,.07); text-align: left; vertical-align: top; }
+    th { background: rgba(15,30,54,.95); color: #cbd5e1; font-size: 12px; }
+    .ok { color: #22c55e; font-weight: 700; }
+    .cards { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    .shot { background: rgba(13,23,39,.9); border: 1px solid rgba(255,255,255,.09); border-radius: 14px; padding: 14px; }
+    .shot h3 { margin: 0 0 6px; font-size: 14.5px; color: #f8fafc; }
+    .shot p { margin: 0 0 10px; font-size: 12.5px; color: #94a3b8; }
+    .shot img { max-width: 100%; border-radius: 10px; border: 1px solid rgba(255,255,255,.12); display: block; }
+    .shot.mobile img { max-width: 390px; }
+    @media (max-width: 768px) { .kpis { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>INV-004 · Validação da Interface de Portfólio <span class="badge">APROVADO · 9/9 ETAPAS</span></h1>
+    <p class="sub">Rodada 01 · Executada ao vivo em 18/12/2026 contra <code>http://localhost:5173</code> + <code>http://localhost:5038</code> (SQL Server + Brapi + Banco Central SGS) · 0 erros de console JS / 0 page errors.</p>
+
+    <div class="kpis">
+      <div class="kpi"><span>Patrimônio atual (teste real)</span><strong>R$ 5.514,56</strong></div>
+      <div class="kpi"><span>Total investido</span><strong>R$ 5.375,90</strong></div>
+      <div class="kpi"><span>Resultado da carteira</span><strong style="color:#22c55e">+R$ 138,66 (+2,58%)</strong></div>
+      <div class="kpi"><span>Console JS / Build / Testes</span><strong>0 erros · 56/56</strong></div>
+    </div>
+
+    <h2>Resumo das etapas validadas</h2>
+    <table>
+      <thead>
+        <tr><th>Etapa</th><th>Cenário validado</th><th>Status</th><th>Observação real</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>Rota protegida <code>/portifolio</code> deslogado</td><td class="ok">PASSOU</td><td>Redirecionamento imediato para <code>/</code> (Login).</td></tr>
+        <tr><td>2</td><td>Cadastro + Login (não regressão)</td><td class="ok">PASSOU</td><td>Usuário temporário criado e autenticado em <code>/home</code>.</td></tr>
+        <tr><td>3</td><td>Carteira vazia com logo</td><td class="ok">PASSOU</td><td>Exibiu logo oficial e CTA <em>Cadastrar primeiro investimento</em>.</td></tr>
+        <tr><td>4</td><td>Cadastro RV decimal + RF sem vencimento</td><td class="ok">PASSOU</td><td><code>PETR4</code> (10,5 × R$ 35,80) + <code>CDB Liquidez Diária 110% CDI</code> (Pós-fixado, sem vencimento).</td></tr>
+        <tr><td>5</td><td>Dashboard completo + 5 períodos</td><td class="ok">PASSOU</td><td>KPIs, Distribuição 100%, Desempenho (<code>Desde o início</code> +2,73%/-0,60%/5,93% e <code>1M</code> +0,56%/-0,35%/2,61%) e Meus ativos.</td></tr>
+        <tr><td>6</td><td>Ocultar / Mostrar valores</td><td class="ok">PASSOU</td><td>Valores em <code>R$</code> mascarados (<code>R$ •••••</code>) mantendo percentuais visíveis.</td></tr>
+        <tr><td>7</td><td>Responsividade mobile (390×844)</td><td class="ok">PASSOU</td><td>Layout empilhado sem sobreposição ou quebra visual.</td></tr>
+        <tr><td>8</td><td>Histórico / Gerenciar (editar e excluir)</td><td class="ok">PASSOU</td><td>Edição de datas e exclusão com confirmação explícita retornando à carteira vazia.</td></tr>
+        <tr><td>9</td><td>Console JS e Page Errors</td><td class="ok">PASSOU</td><td>0 erros de JavaScript e 0 erros de página.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Evidências visuais capturadas</h2>
+    <div class="cards">
+      <div class="shot">
+        <h3>CEN-01 · Carteira vazia personalizada (com logo)</h3>
+        <p>Estado inicial para usuário autenticado sem ativos (<code>carteiraVazia: true</code>).</p>
+        <img src="imagens/cen01-carteira-vazia.png" alt="Carteira vazia" />
+      </div>
+      <div class="shot">
+        <h3>CEN-02 · Modal Novo Lançamento (Renda Fixa · Pós-fixado sem vencimento)</h3>
+        <p>Modalidade de rentabilidade, indexador CDI/Selic, <code>maxLength</code> e <code>Data de vencimento (opcional)</code>.</p>
+        <img src="imagens/cen02-modal-renda-fixa-sem-vencimento.png" alt="Modal Renda Fixa" />
+      </div>
+      <div class="shot">
+        <h3>CEN-03 · Portfólio completo (Desktop 1280×900)</h3>
+        <p>KPIs, Distribuição 100% em SVG, Desempenho em SVG e listas empilhadas de Ações e Renda Fixa (exibindo <em>Sem vencimento</em>).</p>
+        <img src="imagens/cen03-portifolio-completo-desktop.png" alt="Portfólio completo desktop" />
+      </div>
+      <div class="shot">
+        <h3>CEN-04 · Modo privacidade (Ocultar valores)</h3>
+        <p>Valores monetários mascarados em <code>R$ •••••</code> sem novas requisições à API.</p>
+        <img src="imagens/cen04-valores-ocultos.png" alt="Valores ocultos" />
+      </div>
+      <div class="shot mobile">
+        <h3>CEN-05 · Responsividade Mobile (390×844)</h3>
+        <p>Empilhamento limpo de cabeçalho, KPIs, gráficos e tabelas em tela estreita.</p>
+        <img src="imagens/cen05-portifolio-mobile.png" alt="Portfólio mobile" />
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -12,7 +12,7 @@ public class AplicacaoRendaFixa
     public decimal TaxaContratada { get; private set; }
     public decimal ValorAplicado { get; private set; }
     public DateTime DataAplicacao { get; private set; }
-    public DateTime DataVencimento { get; private set; }
+    public DateTime? DataVencimento { get; private set; }
     public DateTime? DataResgate { get; private set; }
     public decimal? ValorResgatado { get; private set; }
     public DateTime DataCriacao { get; private set; }
@@ -27,7 +27,7 @@ public class AplicacaoRendaFixa
         decimal taxaContratada,
         decimal valorAplicado,
         DateTime dataAplicacao,
-        DateTime dataVencimento,
+        DateTime? dataVencimento,
         DateTime? dataResgate,
         decimal? valorResgatado,
         DateTime dataReferenciaHoje,
@@ -58,7 +58,7 @@ public class AplicacaoRendaFixa
         decimal taxaContratada,
         decimal valorAplicado,
         DateTime dataAplicacao,
-        DateTime dataVencimento,
+        DateTime? dataVencimento,
         DateTime? dataResgate,
         decimal? valorResgatado,
         DateTime dataReferenciaHoje)
@@ -88,7 +88,7 @@ public class AplicacaoRendaFixa
         decimal taxaContratada,
         decimal valorAplicado,
         DateTime dataAplicacao,
-        DateTime dataVencimento,
+        DateTime? dataVencimento,
         DateTime? dataResgate,
         decimal? valorResgatado,
         DateTime dataReferenciaHoje)
@@ -121,14 +121,19 @@ public class AplicacaoRendaFixa
             throw new ArgumentException("Valor aplicado deve ser maior que zero.");
 
         var aplicacaoLimpa = dataAplicacao.Date;
-        var vencimentoLimpo = dataVencimento.Date;
         var hojeLimpo = dataReferenciaHoje.Date;
 
         if (dataAplicacao == default || aplicacaoLimpa > hojeLimpo)
             throw new ArgumentException("Data da aplicação é inválida ou está no futuro.");
 
-        if (dataVencimento == default || vencimentoLimpo <= aplicacaoLimpa)
-            throw new ArgumentException("Data de vencimento deve ser posterior à data da aplicação.");
+        DateTime? vencimentoLimpo = null;
+        if (dataVencimento.HasValue)
+        {
+            if (dataVencimento.Value == default || dataVencimento.Value.Date <= aplicacaoLimpa)
+                throw new ArgumentException("Data de vencimento deve ser posterior à data da aplicação.");
+
+            vencimentoLimpo = dataVencimento.Value.Date;
+        }
 
         DateTime? resgateLimpo = null;
         decimal? valorResgateLimpo = null;

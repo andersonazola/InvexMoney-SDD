@@ -8,7 +8,7 @@ public class AplicacaoRendaFixaRequest
     public decimal TaxaContratada { get; set; }
     public decimal ValorAplicado { get; set; }
     public DateTime DataAplicacao { get; set; }
-    public DateTime DataVencimento { get; set; }
+    public DateTime? DataVencimento { get; set; }
     public DateTime? DataResgate { get; set; }
     public decimal? ValorResgatado { get; set; }
 }
