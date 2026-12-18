@@ -22,6 +22,69 @@ namespace Invex.Repository.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Invex.Domain.Entidades.AplicacaoRendaFixa", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("Id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("DataAplicacao")
+                        .HasColumnType("date")
+                        .HasColumnName("DataAplicacao");
+
+                    b.Property<DateTime>("DataCriacao")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("DataCriacao");
+
+                    b.Property<DateTime?>("DataResgate")
+                        .HasColumnType("date")
+                        .HasColumnName("DataResgate");
+
+                    b.Property<DateTime>("DataVencimento")
+                        .HasColumnType("date")
+                        .HasColumnName("DataVencimento");
+
+                    b.Property<string>("NomeTitulo")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)")
+                        .HasColumnName("NomeTitulo");
+
+                    b.Property<decimal>("TaxaContratada")
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("TaxaContratada");
+
+                    b.Property<int>("TipoAplicacao")
+                        .HasColumnType("int")
+                        .HasColumnName("TipoAplicacao");
+
+                    b.Property<int>("TipoIndexador")
+                        .HasColumnType("int")
+                        .HasColumnName("TipoIndexador");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("int")
+                        .HasColumnName("UsuarioId");
+
+                    b.Property<decimal>("ValorAplicado")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("ValorAplicado");
+
+                    b.Property<decimal?>("ValorResgatado")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("ValorResgatado");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId", "DataAplicacao")
+                        .HasDatabaseName("IX_AplicacoesRendaFixa_Usuario_Data");
+
+                    b.ToTable("AplicacoesRendaFixa", (string)null);
+                });
+
             modelBuilder.Entity("Invex.Domain.Entidades.Relatorio", b =>
                 {
                     b.Property<int>("Id")
@@ -47,6 +110,63 @@ namespace Invex.Repository.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Relatorio", (string)null);
+                });
+
+            modelBuilder.Entity("Invex.Domain.Entidades.TransacaoRendaVariavel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("Id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Categoria")
+                        .HasColumnType("int")
+                        .HasColumnName("Categoria");
+
+                    b.Property<DateTime>("DataCriacao")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("DataCriacao");
+
+                    b.Property<DateTime>("DataOperacao")
+                        .HasColumnType("date")
+                        .HasColumnName("DataOperacao");
+
+                    b.Property<string>("NomeAtivo")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)")
+                        .HasColumnName("NomeAtivo");
+
+                    b.Property<decimal>("PrecoUnitario")
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("PrecoUnitario");
+
+                    b.Property<decimal>("Quantidade")
+                        .HasColumnType("decimal(18,6)")
+                        .HasColumnName("Quantidade");
+
+                    b.Property<string>("Ticker")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("nvarchar(12)")
+                        .HasColumnName("Ticker");
+
+                    b.Property<int>("TipoOperacao")
+                        .HasColumnType("int")
+                        .HasColumnName("TipoOperacao");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("int")
+                        .HasColumnName("UsuarioId");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId", "Ticker", "DataOperacao", "Id")
+                        .HasDatabaseName("IX_TransacoesRendaVariavel_Usuario_Ticker_Data");
+
+                    b.ToTable("TransacoesRendaVariavel", (string)null);
                 });
 
             modelBuilder.Entity("Invex.Domain.Entidades.Usuario", b =>
@@ -83,6 +203,24 @@ namespace Invex.Repository.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Usuarios", (string)null);
+                });
+
+            modelBuilder.Entity("Invex.Domain.Entidades.AplicacaoRendaFixa", b =>
+                {
+                    b.HasOne("Invex.Domain.Entidades.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Invex.Domain.Entidades.TransacaoRendaVariavel", b =>
+                {
+                    b.HasOne("Invex.Domain.Entidades.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

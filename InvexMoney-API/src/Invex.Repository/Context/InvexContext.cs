@@ -9,6 +9,8 @@ public class InvexContext : DbContext
 {
     public DbSet<Usuario> Usuarios { get; set; }
     public DbSet<Relatorio> Relatorio { get; set; }
+    public DbSet<TransacaoRendaVariavel> TransacoesRendaVariavel { get; set; }
+    public DbSet<AplicacaoRendaFixa> AplicacoesRendaFixa { get; set; }
 
 
     public InvexContext(DbContextOptions options) : base(options) { }
@@ -17,5 +19,7 @@ public class InvexContext : DbContext
     {
         modelBuilder.ApplyConfiguration(new UsuarioConfiguration());
         modelBuilder.ApplyConfiguration(new RelatorioConfigurations());
+        modelBuilder.ApplyConfiguration(new TransacaoRendaVariavelConfiguration());
+        modelBuilder.ApplyConfiguration(new AplicacaoRendaFixaConfiguration());
     }
 }
