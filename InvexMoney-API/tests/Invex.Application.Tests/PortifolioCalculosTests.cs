@@ -168,6 +168,28 @@ public class PortifolioCalculosTests
     }
 
     [Fact]
+    public void CalcularSaldoNaData_DeveCalcularRendimentoCdiSemDataDeVencimento()
+    {
+        // Arrange: CDB liquidez diária sem data de vencimento informada (DataVencimento = null)
+        var aplicacao = new AplicacaoRendaFixa(
+            1, "CDB Liquidez Diária 110% CDI", TipoAplicacaoRendaFixa.Cdb, TipoIndexadorRendaFixa.PercentualCdi,
+            110.0m, 10000.00m, new DateTime(2026, 12, 1), null, null, null, Hoje);
+
+        var taxas = new List<RegistroTaxaDiaria>
+        {
+            new() { Data = new DateTime(2026, 12, 2), TaxaPercentual = 0.05m },
+            new() { Data = new DateTime(2026, 12, 3), TaxaPercentual = 0.05m }
+        };
+
+        // Act
+        var saldo = CalculadoraRendaFixa.CalcularSaldoNaData(aplicacao, new DateTime(2026, 12, 3), taxas, new());
+
+        // Assert
+        Assert.Null(aplicacao.DataVencimento);
+        Assert.Equal(10011.00m, saldo);
+    }
+
+    [Fact]
     public void CalcularSaldoNaData_DeveCalcularRendimentoIpcaMaisTaxa()
     {
         // Arrange (CA-09): IPCA 1% no mês + taxa 0% sobre R$ 1.000,00 -> R$ 1.010,00

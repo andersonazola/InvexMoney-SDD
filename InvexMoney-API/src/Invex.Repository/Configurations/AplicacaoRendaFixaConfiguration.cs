@@ -18,7 +18,7 @@ public class AplicacaoRendaFixaConfiguration : IEntityTypeConfiguration<Aplicaca
         builder.Property(a => a.TaxaContratada).HasColumnName("TaxaContratada").HasColumnType("decimal(18,4)").IsRequired();
         builder.Property(a => a.ValorAplicado).HasColumnName("ValorAplicado").HasColumnType("decimal(18,2)").IsRequired();
         builder.Property(a => a.DataAplicacao).HasColumnName("DataAplicacao").HasColumnType("date").IsRequired();
-        builder.Property(a => a.DataVencimento).HasColumnName("DataVencimento").HasColumnType("date").IsRequired();
+        builder.Property(a => a.DataVencimento).HasColumnName("DataVencimento").HasColumnType("date").IsRequired(false);
         builder.Property(a => a.DataResgate).HasColumnName("DataResgate").HasColumnType("date").IsRequired(false);
         builder.Property(a => a.ValorResgatado).HasColumnName("ValorResgatado").HasColumnType("decimal(18,2)").IsRequired(false);
         builder.Property(a => a.DataCriacao).HasColumnName("DataCriacao").IsRequired();

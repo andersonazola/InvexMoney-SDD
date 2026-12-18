@@ -43,7 +43,7 @@ namespace Invex.Repository.Migrations
                         .HasColumnType("date")
                         .HasColumnName("DataResgate");
 
-                    b.Property<DateTime>("DataVencimento")
+                    b.Property<DateTime?>("DataVencimento")
                         .HasColumnType("date")
                         .HasColumnName("DataVencimento");
 

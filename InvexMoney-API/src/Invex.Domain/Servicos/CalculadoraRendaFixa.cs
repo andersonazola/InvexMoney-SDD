@@ -100,8 +100,8 @@ public static class CalculadoraRendaFixa
         // O rendimento nunca ultrapassa o vencimento nem a data de resgate.
         var limite = dataReferencia;
 
-        if (aplicacao.DataVencimento.Date < limite)
-            limite = aplicacao.DataVencimento.Date;
+        if (aplicacao.DataVencimento.HasValue && aplicacao.DataVencimento.Value.Date < limite)
+            limite = aplicacao.DataVencimento.Value.Date;
 
         if (aplicacao.DataResgate.HasValue && aplicacao.DataResgate.Value.Date < limite)
             limite = aplicacao.DataResgate.Value.Date;

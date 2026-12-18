@@ -120,7 +120,7 @@ public class PortifolioRepository : BaseRepository, IPortifolioRepository
             aplicacao.TaxaContratada,
             aplicacao.ValorAplicado,
             DataAplicacao = aplicacao.DataAplicacao.Date,
-            DataVencimento = aplicacao.DataVencimento.Date,
+            DataVencimento = aplicacao.DataVencimento?.Date,
             DataResgate = aplicacao.DataResgate?.Date,
             aplicacao.ValorResgatado,
             aplicacao.DataCriacao
@@ -144,7 +144,7 @@ public class PortifolioRepository : BaseRepository, IPortifolioRepository
             aplicacao.TaxaContratada,
             aplicacao.ValorAplicado,
             DataAplicacao = aplicacao.DataAplicacao.Date,
-            DataVencimento = aplicacao.DataVencimento.Date,
+            DataVencimento = aplicacao.DataVencimento?.Date,
             DataResgate = aplicacao.DataResgate?.Date,
             aplicacao.ValorResgatado
         };
