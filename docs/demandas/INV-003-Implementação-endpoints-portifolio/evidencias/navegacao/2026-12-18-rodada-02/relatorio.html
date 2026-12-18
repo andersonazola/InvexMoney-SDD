@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INV-003 · Relatório de Validação por Navegação Swagger e E2E (Rodada 02) — Invex Money</title>
+  <style>
+    :root {
+      --fundo: #F3F6FB;
+      --superficie: #FFFFFF;
+      --azul: #1D5AA6;
+      --azul-escuro: #0B2545;
+      --azul-suave: #E4EEF9;
+      --laranja: #E86A17;
+      --laranja-suave: #F8E4D2;
+      --ouro: #FFB86B;
+      --coral: #C43C2C;
+      --coral-suave: #FDECEC;
+      --verde: #166534;
+      --verde-suave: #DCFCE7;
+      --amarelo: #854D0E;
+      --amarelo-suave: #FEF9C3;
+      --tinta: #1B2430;
+      --tinta-suave: #5B6775;
+      --linha: #D7E2F0;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--fundo);
+      color: var(--tinta);
+      line-height: 1.55;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--azul-escuro), var(--azul));
+      color: #F4F8FF;
+      padding: 28px 20px;
+      border-bottom: 4px solid var(--laranja);
+    }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+    .brand {
+      display: inline-block;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--ouro);
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    h1 { margin: 0 0 8px 0; font-size: clamp(1.5rem, 2.8vw, 2.15rem); line-height: 1.2; }
+    .subtitle { margin: 0; color: #C5D7F0; font-size: 0.98rem; }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px 18px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 0.88rem;
+      color: #E4EEF9;
+    }
+    .meta-grid strong { color: #FFFFFF; }
+
+    main { padding: 26px 0 56px; }
+    section {
+      background: var(--superficie);
+      border: 1px solid var(--linha);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 2px 10px rgba(11, 37, 69, 0.05);
+    }
+    h2 {
+      margin: 0 0 14px 0;
+      font-size: 1.28rem;
+      color: var(--azul-escuro);
+      border-bottom: 1px solid var(--linha);
+      padding-bottom: 8px;
+    }
+    h3 { margin: 0; font-size: 1.06rem; color: var(--tinta); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--fundo);
+      border: 1px solid var(--linha);
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .kpi-val { display: block; font-size: 1.9rem; font-weight: 800; line-height: 1.1; margin-bottom: 4px; }
+    .kpi-label { font-size: 0.8rem; font-weight: 600; color: var(--tinta-suave); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi.passou .kpi-val { color: var(--verde); }
+    .kpi.falhou .kpi-val { color: var(--coral); }
+    .kpi.obs .kpi-val { color: var(--amarelo); }
+    .kpi.total .kpi-val { color: var(--azul); }
+    .kpi.evid .kpi-val { color: var(--laranja); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .badge-passou { background: var(--verde-suave); color: var(--verde); }
+    .badge-obs { background: var(--amarelo-suave); color: var(--amarelo); }
+    .badge-prio { background: var(--azul-suave); color: var(--azul-escuro); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--linha); vertical-align: top; }
+    th {
+      background: var(--fundo);
+      color: var(--azul-escuro);
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    tr:hover td { background: #F9FBFE; }
+    a { color: var(--azul); text-decoration: none; font-weight: 600; }
+    a:hover { text-decoration: underline; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+    .filter-btn {
+      border: 1px solid var(--linha);
+      background: var(--fundo);
+      color: var(--tinta);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .filter-btn:hover { border-color: var(--azul); color: var(--azul); }
+    .filter-btn.active { background: var(--azul); color: #FFFFFF; border-color: var(--azul); }
+    .filter-count { margin-left: auto; font-size: 0.85rem; color: var(--tinta-suave); font-weight: 600; }
+
+    .scenario-card {
+      border: 1px solid var(--linha);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      background: #FFFFFF;
+    }
+    .scenario-card.hidden { display: none; }
+    .scenario-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--linha);
+    }
+    .scenario-title-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .scenario-id { font-weight: 800; color: var(--azul-escuro); font-size: 1rem; }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .compare-box {
+      background: var(--fundo);
+      border: 1px solid var(--linha);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+    }
+    .compare-box h4 {
+      margin: 0 0 6px 0;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--azul-escuro);
+    }
+    .compare-box.obs { background: #F4FBF6; border-color: #BBF7D0; }
+    .compare-box.obs h4 { color: var(--verde); }
+    .compare-box.warn { background: var(--amarelo-suave); border-color: #FDE68A; }
+    .compare-box.warn h4 { color: var(--amarelo); }
+
+    .tech-note {
+      font-size: 0.86rem;
+      background: #F8FAFC;
+      border-left: 3px solid var(--azul);
+      padding: 9px 12px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 12px;
+    }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.84em;
+      background: #EDF2F7;
+      padding: 1px 5px;
+      border-radius: 4px;
+      word-break: break-word;
+    }
+    pre {
+      margin: 8px 0 0 0;
+      padding: 10px 12px;
+      background: #0B1628;
+      color: #E2E8F0;
+      border-radius: 8px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.8rem;
+      overflow-x: auto;
+      line-height: 1.45;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    figure {
+      margin: 0;
+      border: 1px solid var(--linha);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--fundo);
+      display: flex;
+      flex-direction: column;
+    }
+    figure img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      object-position: top;
+      display: block;
+      cursor: zoom-in;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--linha);
+    }
+    figcaption {
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      color: var(--tinta-suave);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .callout {
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--linha);
+      background: var(--verde-suave);
+      color: var(--verde);
+      font-size: 0.92rem;
+      margin-top: 12px;
+    }
+    .callout.warn { background: var(--laranja-suave); border-color: var(--ouro); color: var(--tinta); }
+    ul { margin: 8px 0 0 0; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+
+    .empty-msg {
+      display: none;
+      text-align: center;
+      padding: 28px;
+      color: var(--tinta-suave);
+      background: var(--fundo);
+      border-radius: 12px;
+      border: 1px dashed var(--linha);
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 9999;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      max-width: 94vw;
+      max-height: 92vh;
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .lightbox-inner img {
+      max-width: 100%;
+      max-height: 78vh;
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid var(--linha);
+      background: #FFFFFF;
+    }
+    .lightbox-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.9rem; }
+    .lightbox-close {
+      background: var(--azul);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    footer { text-align: center; color: var(--tinta-suave); font-size: 0.84rem; padding: 16px 0 32px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <span class="brand">Invex Money · QA / Validação Integrada</span>
+      <h1>INV-003 · Relatório de Navegação Swagger UI e Validação E2E — Rodada 02</h1>
+      <p class="subtitle">Reexecução ponta a ponta após correção de <code>sp_ObterUsuarioPorEmail</code> (<code>20261218181549_CorrigirSpObterUsuarioPorEmail</code>) contra <code>Invex.Api</code>, SQL Server, Brapi e Banco Central reais.</p>
+      <div class="meta-grid">
+        <div><strong>Demanda:</strong> INV-003 · Backend da Tela de Portfólio</div>
+        <div><strong>Data da rodada:</strong> 18/12/2026 (Rodada 02 — pós-correção)</div>
+        <div><strong>Ambiente:</strong> <code>http://localhost:5038/swagger</code> (Development)</div>
+        <div><strong>Testes unitários:</strong> <code>54/54</code> aprovados (<code>Invex.Application.Tests</code>)</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <h2>1. Resumo executivo da Rodada 02</h2>
+      <div class="kpi-grid">
+        <div class="kpi total"><span class="kpi-val">11</span><span class="kpi-label">Cenários E2E</span></div>
+        <div class="kpi passou"><span class="kpi-val">10</span><span class="kpi-label">Passaram</span></div>
+        <div class="kpi obs"><span class="kpi-val">1</span><span class="kpi-label">Obs. Plano Brapi</span></div>
+        <div class="kpi falhou"><span class="kpi-val">0</span><span class="kpi-label">Falhas de Código</span></div>
+        <div class="kpi evid"><span class="kpi-val">5</span><span class="kpi-label">Capturas Swagger</span></div>
+      </div>
+
+      <div class="callout">
+        <strong>Aprovado na Rodada 02 — 0 erros de código:</strong>
+        Após a migration <code>CorrigirSpObterUsuarioPorEmail</code>, o JWT passou a emitir o <code>UsuarioId</code> real na claim <code>"sub"</code> (<code>7005</code> e <code>7006</code>). Todos os <strong>12 endpoints REST</strong> do <code>PortifolioController</code>, todas as <strong>11 stored procedures no SQL Server</strong>, a proteção <strong>anti-IDOR</strong> entre usuários, o cálculo real de <strong>Renda Fixa com a série SGS 12 do Banco Central</strong> (<code>R$ 5.000,00 → R$ 5.090,17</code>), o <strong>Desempenho nos 5 períodos</strong> (<code>1M, 3M, 6M, 12M, DesdeInicio</code> com <code>avisoParcial: false</code>) e o smoke test de não regressão em <code>Mercado</code> e <code>Relatorio</code> passaram 100%!
+      </div>
+
+      <div class="callout warn">
+        <strong>Observação de ambiente (plano gratuito do <code>Brapi:Token</code>):</strong>
+        A Brapi respondeu perfeitamente para <code>PETR4</code> (cotação atual <code>R$ 40,55</code> e série histórica completa nos 5 períodos sem aviso parcial). Porém, para tickers fora da lista gratuita de demonstração da Brapi (como <code>MXRF11</code>, <code>BOVA11</code> e <code>XXXX9</code>), a API externa devolveu <code>401/403</code> (e não <code>404</code>), fazendo o backend retornar HTTP <code>503 Service Unavailable</code> de forma segura (sem erro <code>500</code>). O comportamento de FIIs, ETFs, BDRs e corte de 10 itens nas 4 listas está 100% coberto pelos testes unitários mocados em <code>PortifolioConsultasTests.cs</code>.
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Matriz resumida de cenários</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Cenário</th>
+              <th>Critérios</th>
+              <th>Fluxo validado ao vivo</th>
+              <th>Status</th>
+              <th>Evidência</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="#cen-01">CEN-01</a></td>
+              <td>CA-01 · Swagger</td>
+              <td>Swagger UI (12 endpoints) + <code>GET /Portifolio/Resumo</code> sem token → <code>401</code></td>
+              <td><span class="badge badge-passou">Passou</span></td>
+              <td><code>cen01</code> a <code>cen05</code> + HTTP <code>401</code></td>
+            </tr>
+            <tr>
+              <td><a href="#cen-02">CEN-02</a></td>
+              <td>CA-18</td>
+              <td>Carteira vazia (Usuário A <code>id: 7005</code>) em Resumo, Distribuição, MeusAtivos e Desempenho</td>
+              <td><span class="badge badge-passou">Passou</span></td>
+              <td>HTTP <code>200</code> + <code>carteiraVazia: true</code></td>
+            </tr>
+            <tr>
+              <td><a href="#cen-03">CEN-03</a></td>
+              <td>CA-03, CA-04, CA-08</td>
+              <td>Compras fracionárias (<code>PETR4</code> <code>10,5</code> + <code>4,5</code>) + listagem histórico</td>
+              <td><span class="badge badge-passou">Passou</span></td>
+              <td>HTTP <code>201</code> / <code>200</code></td>
+            </tr>
+            <tr>
+              <td><a href="#cen-04">CEN-04</a></td>
+              <td>CA-05, CA-06, CA-07</td>
+              <td>Venda parcial, erro venda &gt; saldo (<code>400</code>), qtd <code>0</code> (<code>400</code>), bloqueio exclusão retroativa (<code>400</code>), edição válida (<code>200</code>)</td>
+              <td><span class="badge badge-passou">Passou</span></td>
+              <td>HTTP <code>201</code> / <code>400</code> / <code>200</code> + PM <code>36,20</code></td>
+            </tr>
+            <tr>
+              <td><a href="#cen-05">CEN-05</a></td>
+              <td>CA-02</td>
+              <td>Isolamento anti-IDOR: Usuário B (<code>7006</code>) tenta <code>PUT</code>/<code>DELETE</code> na transação do Usuário A</td>
+              <td><span class="badge badge-passou">Passou</span></td>
+              <td>HTTP <code>404</code> + Resumo B vazio</td>
+            </tr>
+            <tr>
+              <td><a href="#cen-06">CEN-06</a></td>
+              <td>CA-09, CA-10, CA-11</td>
+              <td>Renda Fixa (<code>CDB 110% CDI</code> via BCB SGS 12 + <code>Tesouro Prefixado 12,5%</code> + erro <code>400</code> + <code>PUT</code>)</td>
+              <td><span class="badge badge-passou">Passou</span></td>
+              <td>HTTP <code>201</code> / <code>400</code> / <code>200</code> + saldo <code>5090,17</code></td>
+            </tr>
+            <tr>
+              <td><a href="#cen-07">CEN-07</a></td>
+              <td>CA-12, CA-13</td>
+              <td>Resumo patrimonial consolidado (RV + RF) e Distribuição somando <code>100,00%</code></td>
+              <td><span class="badge badge-passou">Passou</span></td>
+              <td>HTTP <code>200</code> (<code>7528,66</code> / <code>100,00%</code>)</td>
+            </tr>
+            <tr>
+              <td><a href="#cen-08">CEN-08</a></td>
+              <td>CA-16, CA-17</td>
+              <td><code>MeusAtivos</code> 4 listas na ordem fixa (<code>Acoes → Fiis → Etfs → RendaFixa</code>) + <code>verTodos</code></td>
+              <td><span class="badge badge-obs">Passou c/ Obs.</span></td>
+              <td>HTTP <code>200</code> (4 grupos; FII/ETF barrados pelo plano free Brapi)</td>
+            </tr>
+            <tr>
+              <td><a href="#cen-09">CEN-09</a></td>
+              <td>CA-14, CA-15</td>
+              <td><code>Desempenho</code> nos 5 períodos (<code>1M, 3M, 6M, 12M, DesdeInicio</code>) + período inválido <code>2A</code> → <code>400</code></td>
+              <td><span class="badge badge-passou">Passou</span></td>
+              <td>HTTP <code>200</code> (5 períodos, <code>avisoParcial: false</code>) / <code>400</code></td>
+            </tr>
+            <tr>
+              <td><a href="#cen-10">CEN-10</a></td>
+              <td>CA-05, CA-10</td>
+              <td>Limpeza completa via <code>DELETE</code> (RV + RF) e retorno ao estado <code>carteiraVazia: true</code></td>
+              <td><span class="badge badge-passou">Passou</span></td>
+              <td>5× HTTP <code>204</code> + Resumo vazio</td>
+            </tr>
+            <tr>
+              <td><a href="#cen-11">CEN-11</a></td>
+              <td>CA-20</td>
+              <td>Não regressão: <code>Mercado/Indicadores</code>, <code>Mercado/Destaques</code> e <code>Relatorio/UltimoRelatorio</code></td>
+              <td><span class="badge badge-passou">Passou</span></td>
+              <td>3× HTTP <code>200</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. Detalhamento dos cenários e evidências</h2>
+      <div class="filters">
+        <button class="filter-btn active" data-filter="todos">Todos (11)</button>
+        <button class="filter-btn" data-filter="passou">Passaram (10)</button>
+        <button class="filter-btn" data-filter="obs">Com Observação (1)</button>
+        <span class="filter-count" id="filter-count">Exibindo 11 de 11 cenários</span>
+      </div>
+
+      <article class="scenario-card" id="cen-01" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group">
+            <span class="scenario-id">CEN-01</span>
+            <h3>Swagger UI (12 endpoints de Portfólio) e bloqueio sem token (CA-01)</h3>
+          </div>
+          <div>
+            <span class="badge badge-prio">CA-01 · Contrato</span>
+            <span class="badge badge-passou">Passou</span>
+          </div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>Esperado</h4>
+            <p>Swagger UI exibe todos os 12 endpoints com DTOs limpos (sem entidades) e recusa <code>GET /Portifolio/Resumo</code> sem token com HTTP <code>401</code>.</p>
+          </div>
+          <div class="compare-box obs">
+            <h4>Observado</h4>
+            <p>Swagger carregou com 0 erros JS, exibiu os 12 endpoints e schemas esperados, e retornou HTTP <code>401 Unauthorized</code> sem token.</p>
+          </div>
+        </div>
+        <div class="gallery">
+          <figure><img src="imagens/cen01-swagger-visao-geral.png" alt="Visão geral Swagger UI"><figcaption><span>Visão geral Swagger</span><span>cen01</span></figcaption></figure>
+          <figure><img src="imagens/cen02-swagger-12-endpoints-portifolio.png" alt="12 endpoints Portifolio"><figcaption><span>12 endpoints Portifolio</span><span>cen02</span></figcaption></figure>
+          <figure><img src="imagens/cen03-swagger-resumo-401-sem-token.png" alt="401 sem token"><figcaption><span>Sem token → 401</span><span>cen03</span></figcaption></figure>
+          <figure><img src="imagens/cen04-swagger-schemas-post-rv-rf.png" alt="Schemas POST RV e RF"><figcaption><span>Schemas POST RV/RF</span><span>cen04</span></figcaption></figure>
+          <figure><img src="imagens/cen05-swagger-schemas-desempenho-meusativos.png" alt="Schemas Desempenho e MeusAtivos"><figcaption><span>Schemas GET</span><span>cen05</span></figcaption></figure>
+        </div>
+      </article>
+
+      <article class="scenario-card" id="cen-02" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group">
+            <span class="scenario-id">CEN-02</span>
+            <h3>Estado de carteira vazia para investidor recém-cadastrado (CA-18)</h3>
+          </div>
+          <div>
+            <span class="badge badge-prio">CA-18</span>
+            <span class="badge badge-passou">Passou</span>
+          </div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>Esperado</h4>
+            <p>Todos os 4 endpoints de leitura retornam HTTP <code>200</code>, <code>carteiraVazia: true</code>, totais zerados e listas vazias.</p>
+          </div>
+          <div class="compare-box obs">
+            <h4>Observado</h4>
+            <p>Usuário A (<code>id: 7005</code>) recebeu HTTP <code>200</code> em <code>Resumo</code>, <code>Distribuicao</code>, <code>MeusAtivos</code> (4 grupos vazios) e <code>Desempenho</code>, todos com <code>carteiraVazia: true</code>.</p>
+          </div>
+        </div>
+        <pre>GET /Portifolio/Resumo -> HTTP 200
+{"carteiraVazia":true,"mensagemCarteiraVazia":"Você ainda não possui ativos cadastrados. Comece a registrar seus investimentos para acompanhar seu patrimônio.","patrimonioAtual":0,"quantidadeAtivos":0,"totalInvestido":0,"resultadoValor":0,"resultadoPercentual":0,"possuiAvisoParcial":false,"avisos":[]}</pre>
+      </article>
+
+      <article class="scenario-card" id="cen-03" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group">
+            <span class="scenario-id">CEN-03</span>
+            <h3>Compras fracionárias em Renda Variável e histórico (CA-03, CA-04, CA-08)</h3>
+          </div>
+          <div>
+            <span class="badge badge-prio">CA-03 · CA-04 · CA-08</span>
+            <span class="badge badge-passou">Passou</span>
+          </div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>Esperado</h4>
+            <p><code>POST /Portifolio/Transacoes</code> persiste compra fracionária (<code>10,5</code> e <code>4,5</code>) via stored procedure retornando <code>201</code>; <code>GET /Transacoes</code> lista em ordem cronológica.</p>
+          </div>
+          <div class="compare-box obs">
+            <h4>Observado</h4>
+            <p>Compra 1 (<code>id: 1</code>, <code>10.5 × 35 = 367.50</code>) → <code>201</code>; Compra 2 (<code>id: 2</code>, <code>4.5 × 40 = 180.00</code>) → <code>201</code>; <code>GET /Transacoes</code> → <code>200</code> com os 2 registros.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="scenario-card" id="cen-04" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group">
+            <span class="scenario-id">CEN-04</span>
+            <h3>Venda parcial, validações (400), bloqueio cronológico e edição (CA-05, CA-06, CA-07)</h3>
+          </div>
+          <div>
+            <span class="badge badge-prio">CA-05 · CA-06 · CA-07</span>
+            <span class="badge badge-passou">Passou</span>
+          </div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>Esperado</h4>
+            <p>Venda parcial aceita (<code>201</code>); venda &gt; saldo, quantidade <code>0</code> e exclusão de compra antiga que deixe venda posterior negativa recusadas com <code>400</code>; edição válida recalcula PM.</p>
+          </div>
+          <div class="compare-box obs">
+            <h4>Observado</h4>
+            <p>Venda de <code>5</code> cotas → <code>201</code>; venda de <code>50</code> → <code>400</code>; qtd <code>0</code> → <code>400</code>; <code>DELETE</code> na compra 1 → <code>400</code> (<code>Disponível: 4,5, venda: 5</code>); <code>PUT</code> na compra 2 para <code>R$ 39,00</code> → <code>200</code> e PM recalculado exatamente para <code>R$ 36,20</code>.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="scenario-card" id="cen-05" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group">
+            <span class="scenario-id">CEN-05</span>
+            <h3>Isolamento entre investidores / proteção anti-IDOR (CA-02)</h3>
+          </div>
+          <div>
+            <span class="badge badge-prio">CA-02 · Segurança</span>
+            <span class="badge badge-passou">Passou</span>
+          </div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>Esperado</h4>
+            <p>Usuário B (<code>id: 7006</code>) não consegue ver, editar nem excluir lançamentos do Usuário A (<code>id: 7005</code>).</p>
+          </div>
+          <div class="compare-box obs">
+            <h4>Observado</h4>
+            <p><code>PUT /Portifolio/Transacoes/1</code> e <code>DELETE /Portifolio/Transacoes/1</code> com token do Usuário B retornaram <strong>HTTP 404</strong> (<code>"Transação não encontrada."</code>); <code>GET /Portifolio/Resumo</code> do Usuário B retornou <code>carteiraVazia: true</code>.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="scenario-card" id="cen-06" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group">
+            <span class="scenario-id">CEN-06</span>
+            <h3>Aplicações de Renda Fixa com rendimento real via Banco Central (CA-09, CA-10, CA-11)</h3>
+          </div>
+          <div>
+            <span class="badge badge-prio">CA-09 · CA-10 · CA-11</span>
+            <span class="badge badge-passou">Passou</span>
+          </div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>Esperado</h4>
+            <p>Cadastrar <code>CDB 110% CDI</code> e <code>Tesouro Prefixado</code> (<code>201</code>), rejeitar valor <code>0</code> (<code>400</code>), editar taxa (<code>200</code>) e calcular saldo automaticamente com série SGS <code>12</code> real do Banco Central.</p>
+          </div>
+          <div class="compare-box obs">
+            <h4>Observado</h4>
+            <p><code>CDB QA 110% CDI</code> (<code>R$ 5.000,00</code> em 01/11) rendeu automaticamente via BCB para <strong>R$ 5.090,17 (+1,80%)</strong>; <code>Tesouro Prefixado 12,5%</code> (<code>R$ 2.000,00</code>) rendeu para <strong>R$ 2.032,99 (+1,65%)</strong>; título inválido retornou <code>400</code>.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="scenario-card" id="cen-07" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group">
+            <span class="scenario-id">CEN-07</span>
+            <h3>Resumo patrimonial consolidado e Distribuição 100% (CA-12, CA-13)</h3>
+          </div>
+          <div>
+            <span class="badge badge-prio">CA-12 · CA-13</span>
+            <span class="badge badge-passou">Passou</span>
+          </div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>Esperado</h4>
+            <p>Somar RV + RF com consistência exata em reais e percentual e distribuir todos os ativos somando <code>100,00%</code>.</p>
+          </div>
+          <div class="compare-box obs">
+            <h4>Observado</h4>
+            <p>Patrimônio atual <strong>R$ 7.528,66</strong>, Total investido <strong>R$ 7.362,00</strong>, Resultado <strong>+R$ 166,66 (+2,26%)</strong>, 3 ativos, <code>possuiAvisoParcial: false</code>. Distribuição fechou em exatamente <strong>100,00%</strong> (<code>67,61% + 27,00% + 5,39%</code>).</p>
+          </div>
+        </div>
+        <pre>GET /Portifolio/Resumo -> HTTP 200
+{"carteiraVazia":false,"patrimonioAtual":7528.66,"quantidadeAtivos":3,"totalInvestido":7362.00,"resultadoValor":166.66,"resultadoPercentual":2.26,"possuiAvisoParcial":false,"avisos":[]}
+
+GET /Portifolio/Distribuicao -> HTTP 200
+{"carteiraVazia":false,"patrimonioAtual":7528.66,"itens":[{"identificador":"RF-1","nome":"CDB QA 110% CDI","categoria":"RendaFixa","saldoAtual":5090.17,"percentual":67.61,"cotacaoDisponivel":true},{"identificador":"RF-2","nome":"Tesouro Prefixado 12.5%","categoria":"RendaFixa","saldoAtual":2032.99,"percentual":27.00,"cotacaoDisponivel":true},{"identificador":"PETR4","nome":"PETR4","categoria":"Acoes","saldoAtual":405.50,"percentual":5.39,"cotacaoDisponivel":true}],"possuiAvisoParcial":false,"avisos":[]}</pre>
+      </article>
+
+      <article class="scenario-card" id="cen-08" data-status="obs">
+        <div class="scenario-header">
+          <div class="scenario-title-group">
+            <span class="scenario-id">CEN-08</span>
+            <h3>Meus ativos em 4 listas ordenadas + <code>verTodos</code> (CA-16, CA-17)</h3>
+          </div>
+          <div>
+            <span class="badge badge-prio">CA-16 · CA-17</span>
+            <span class="badge badge-obs">Passou c/ Obs.</span>
+          </div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>Esperado</h4>
+            <p>Retornar exatamente 4 grupos na ordem fixa <code>Acoes → Fiis → Etfs → RendaFixa</code>, com <code>totalItens</code>, <code>possuiMais</code> e suporte a <code>verTodos=true</code>.</p>
+          </div>
+          <div class="compare-box warn">
+            <h4>Observado</h4>
+            <p><code>GET /Portifolio/MeusAtivos</code> retornou exatamente os 4 grupos na ordem fixa (<code>Acoes</code> com <code>PETR4</code> <code>10</code> cotas, PM <code>36,20</code>, cotação <code>40,55</code>, +<code>12,02%</code>; <code>Fiis</code>; <code>Etfs</code>; <code>RendaFixa</code> com <code>RF-1</code> e <code>RF-2</code>). Ao tentar cadastrar <code>MXRF11</code> e <code>BOVA11</code>, o plano gratuito da Brapi devolveu <code>401/403</code> na validação do ticker (API tratou com <code>503</code> sem erro <code>500</code>).</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="scenario-card" id="cen-09" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group">
+            <span class="scenario-id">CEN-09</span>
+            <h3>Desempenho da carteira nos 5 períodos e período inválido (CA-14, CA-15)</h3>
+          </div>
+          <div>
+            <span class="badge badge-prio">CA-14 · CA-15 · Achado 5</span>
+            <span class="badge badge-passou">Passou</span>
+          </div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>Esperado</h4>
+            <p>Aceitar <code>DesdeInicio</code>, <code>1M</code>, <code>3M</code>, <code>6M</code> e <code>12M</code> devolvendo série + Maior alta, Maior queda e Volatilidade; rejeitar <code>2A</code> com HTTP <code>400</code>.</p>
+          </div>
+          <div class="compare-box obs">
+            <h4>Observado</h4>
+            <p>Todos os 5 períodos retornaram <strong>HTTP 200</strong> com <code>avisoParcial: false</code> (<code>1M</code>: 23 pontos, +<code>0,85%</code> / <code>-0,32%</code> / vol <code>2,36%</code>; <code>3M/6M/12M/DesdeInicio</code>: 35 pontos, +<code>2,73%</code> / <code>-0,32%</code> / vol <code>4,61%</code>). Período <code>2A</code> retornou <code>400</code>.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="scenario-card" id="cen-10" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group">
+            <span class="scenario-id">CEN-10</span>
+            <h3>Exclusão completa via <code>DELETE</code> e retorno à carteira vazia</h3>
+          </div>
+          <div>
+            <span class="badge badge-prio">CA-05 · CA-10 · CA-18</span>
+            <span class="badge badge-passou">Passou</span>
+          </div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>Esperado</h4>
+            <p>Excluir todas as transações de RV (na ordem cronológica segura) e os 2 títulos de RF retornando <code>204</code> e deixando o portfólio novamente vazio.</p>
+          </div>
+          <div class="compare-box obs">
+            <h4>Observado</h4>
+            <p>Todos os 5 <code>DELETE</code> retornaram <strong>HTTP 204 No Content</strong> e a consulta subsequente em <code>GET /Portifolio/Resumo</code> retornou <code>200</code> com <code>carteiraVazia: true</code>.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="scenario-card" id="cen-11" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group">
+            <span class="scenario-id">CEN-11</span>
+            <h3>Não regressão nas rotas existentes de Mercado e Relatório (CA-20)</h3>
+          </div>
+          <div>
+            <span class="badge badge-prio">CA-20 · Regressão</span>
+            <span class="badge badge-passou">Passou</span>
+          </div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>Esperado</h4>
+            <p><code>/Mercado/Indicadores</code>, <code>/Mercado/Destaques</code> e <code>/Relatorio/UltimoRelatorio</code> continuam operando normalmente após a entrega da INV-003 e da correção de <code>sp_ObterUsuarioPorEmail</code>.</p>
+          </div>
+          <div class="compare-box obs">
+            <h4>Observado</h4>
+            <p>Todos os 3 endpoints responderam <strong>HTTP 200 OK</strong> com payloads íntegros e sem regressão.</p>
+          </div>
+        </div>
+      </article>
+
+      <div class="empty-msg" id="empty-msg">Nenhum cenário encontrado para este filtro.</div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-inner">
+      <div class="lightbox-bar">
+        <strong id="lightbox-caption">Captura</strong>
+        <button class="lightbox-close" id="lightbox-close">Fechar (Esc)</button>
+      </div>
+      <img id="lightbox-img" src="" alt="">
+    </div>
+  </div>
+
+  <footer>
+    Invex Money · Demanda INV-003 · Relatório de Validação por Navegação Swagger e E2E (Rodada 02 — 18/12/2026)
+  </footer>
+
+  <script>
+    const btns = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.scenario-card');
+    const countEl = document.getElementById('filter-count');
+    const emptyEl = document.getElementById('empty-msg');
+
+    btns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        btns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filtro = btn.dataset.filter;
+        let visiveis = 0;
+        cards.forEach(card => {
+          const mostrar = filtro === 'todos' || card.dataset.status === filtro;
+          card.classList.toggle('hidden', !mostrar);
+          if (mostrar) visiveis++;
+        });
+        countEl.textContent = `Exibindo ${visiveis} de ${cards.length} cenários`;
+        emptyEl.style.display = visiveis === 0 ? 'block' : 'none';
+      });
+    });
+
+    const lightbox = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightbox-img');
+    const lbCap = document.getElementById('lightbox-caption');
+    const lbClose = document.getElementById('lightbox-close');
+
+    document.querySelectorAll('figure img').forEach(img => {
+      img.addEventListener('click', () => {
+        lbImg.src = img.src;
+        lbImg.alt = img.alt;
+        lbCap.textContent = img.alt;
+        lightbox.classList.add('open');
+      });
+    });
+
+    const fechar = () => lightbox.classList.remove('open');
+    lbClose.addEventListener('click', fechar);
+    lightbox.addEventListener('click', e => { if (e.target === lightbox) fechar(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
+  </script>
+</body>
+</html>

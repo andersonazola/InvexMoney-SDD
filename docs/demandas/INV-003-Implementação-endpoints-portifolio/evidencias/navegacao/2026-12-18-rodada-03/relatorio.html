@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INV-003 · Relatório de Validação por Navegação e E2E (Rodada 03 — Multiativos) — Invex Money</title>
+  <style>
+    :root {
+      --fundo: #F3F6FB;
+      --superficie: #FFFFFF;
+      --azul: #1D5AA6;
+      --azul-escuro: #0B2545;
+      --azul-suave: #E4EEF9;
+      --laranja: #E86A17;
+      --laranja-suave: #F8E4D2;
+      --ouro: #FFB86B;
+      --coral: #C43C2C;
+      --coral-suave: #FDECEC;
+      --verde: #166534;
+      --verde-suave: #DCFCE7;
+      --amarelo: #854D0E;
+      --amarelo-suave: #FEF9C3;
+      --tinta: #1B2430;
+      --tinta-suave: #5B6775;
+      --linha: #D7E2F0;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--fundo);
+      color: var(--tinta);
+      line-height: 1.55;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--azul-escuro), var(--azul));
+      color: #F4F8FF;
+      padding: 28px 20px;
+      border-bottom: 4px solid var(--laranja);
+    }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+    .brand {
+      display: inline-block;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--ouro);
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    h1 { margin: 0 0 8px 0; font-size: clamp(1.5rem, 2.8vw, 2.15rem); line-height: 1.2; }
+    .subtitle { margin: 0; color: #C5D7F0; font-size: 0.98rem; }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px 18px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 0.88rem;
+      color: #E4EEF9;
+    }
+    .meta-grid strong { color: #FFFFFF; }
+
+    main { padding: 26px 0 56px; }
+    section {
+      background: var(--superficie);
+      border: 1px solid var(--linha);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 2px 10px rgba(11, 37, 69, 0.05);
+    }
+    h2 {
+      margin: 0 0 14px 0;
+      font-size: 1.28rem;
+      color: var(--azul-escuro);
+      border-bottom: 1px solid var(--linha);
+      padding-bottom: 8px;
+    }
+    h3 { margin: 0; font-size: 1.06rem; color: var(--tinta); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--fundo);
+      border: 1px solid var(--linha);
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .kpi-val { display: block; font-size: 1.9rem; font-weight: 800; line-height: 1.1; margin-bottom: 4px; }
+    .kpi-label { font-size: 0.8rem; font-weight: 600; color: var(--tinta-suave); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi.passou .kpi-val { color: var(--verde); }
+    .kpi.falhou .kpi-val { color: var(--coral); }
+    .kpi.obs .kpi-val { color: var(--amarelo); }
+    .kpi.total .kpi-val { color: var(--azul); }
+    .kpi.evid .kpi-val { color: var(--laranja); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .badge-passou { background: var(--verde-suave); color: var(--verde); }
+    .badge-obs { background: var(--amarelo-suave); color: var(--amarelo); }
+    .badge-prio { background: var(--azul-suave); color: var(--azul-escuro); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--linha); vertical-align: top; }
+    th {
+      background: var(--fundo);
+      color: var(--azul-escuro);
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    tr:hover td { background: #F9FBFE; }
+    a { color: var(--azul); text-decoration: none; font-weight: 600; }
+    a:hover { text-decoration: underline; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+    .filter-btn {
+      border: 1px solid var(--linha);
+      background: var(--fundo);
+      color: var(--tinta);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .filter-btn:hover { border-color: var(--azul); color: var(--azul); }
+    .filter-btn.active { background: var(--azul); color: #FFFFFF; border-color: var(--azul); }
+    .filter-count { margin-left: auto; font-size: 0.85rem; color: var(--tinta-suave); font-weight: 600; }
+
+    .scenario-card {
+      border: 1px solid var(--linha);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      background: #FFFFFF;
+    }
+    .scenario-card.hidden { display: none; }
+    .scenario-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--linha);
+    }
+    .scenario-title-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .scenario-id { font-weight: 800; color: var(--azul-escuro); font-size: 1rem; }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .compare-box {
+      background: var(--fundo);
+      border: 1px solid var(--linha);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+    }
+    .compare-box h4 {
+      margin: 0 0 6px 0;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--azul-escuro);
+    }
+    .compare-box.obs { background: #F4FBF6; border-color: #BBF7D0; }
+    .compare-box.obs h4 { color: var(--verde); }
+    .compare-box.warn { background: var(--amarelo-suave); border-color: #FDE68A; }
+    .compare-box.warn h4 { color: var(--amarelo); }
+
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.84em;
+      background: #EDF2F7;
+      padding: 1px 5px;
+      border-radius: 4px;
+      word-break: break-word;
+    }
+    pre {
+      margin: 8px 0 0 0;
+      padding: 10px 12px;
+      background: #0B1628;
+      color: #E2E8F0;
+      border-radius: 8px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.8rem;
+      overflow-x: auto;
+      line-height: 1.45;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    figure {
+      margin: 0;
+      border: 1px solid var(--linha);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--fundo);
+      display: flex;
+      flex-direction: column;
+    }
+    figure img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      object-position: top;
+      display: block;
+      cursor: zoom-in;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--linha);
+    }
+    figcaption {
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      color: var(--tinta-suave);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .callout {
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--linha);
+      background: var(--verde-suave);
+      color: var(--verde);
+      font-size: 0.92rem;
+      margin-top: 12px;
+    }
+    .callout.warn { background: var(--laranja-suave); border-color: var(--ouro); color: var(--tinta); }
+    .empty-msg {
+      display: none;
+      text-align: center;
+      padding: 28px;
+      color: var(--tinta-suave);
+      background: var(--fundo);
+      border-radius: 12px;
+      border: 1px dashed var(--linha);
+    }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 9999;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      max-width: 94vw;
+      max-height: 92vh;
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .lightbox-inner img {
+      max-width: 100%;
+      max-height: 78vh;
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid var(--linha);
+      background: #FFFFFF;
+    }
+    .lightbox-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.9rem; }
+    .lightbox-close {
+      background: var(--azul);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    footer { text-align: center; color: var(--tinta-suave); font-size: 0.84rem; padding: 16px 0 32px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <span class="brand">Invex Money · QA / Validação Integrada</span>
+      <h1>INV-003 · Relatório de Navegação e E2E Multiativos — Rodada 03</h1>
+      <p class="subtitle">Execução completa com carteira real de 6 ativos (<code>PETR4</code>, <code>VALE3</code>, <code>ITUB4</code> + <code>CDB 110% CDI</code> + <code>Tesouro Prefixado 12,5%</code> + <code>Tesouro IPCA+ 6%</code>), payloads JSON salvos e capturas da Swagger UI.</p>
+      <div class="meta-grid">
+        <div><strong>Demanda:</strong> INV-003 · Backend da Tela de Portfólio</div>
+        <div><strong>Data da rodada:</strong> 18/12/2026 (Rodada 03 — Multiativos)</div>
+        <div><strong>Ambiente:</strong> <code>http://localhost:5038</code> (SQL Server + Brapi + BCB reais)</div>
+        <div><strong>Testes unitários:</strong> <code>54/54</code> aprovados (<code>Invex.Application.Tests</code>)</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <h2>1. Resumo executivo da Rodada 03</h2>
+      <div class="kpi-grid">
+        <div class="kpi total"><span class="kpi-val">11</span><span class="kpi-label">Cenários E2E</span></div>
+        <div class="kpi passou"><span class="kpi-val">10</span><span class="kpi-label">Passaram</span></div>
+        <div class="kpi obs"><span class="kpi-val">1</span><span class="kpi-label">Obs. Plano Brapi</span></div>
+        <div class="kpi falhou"><span class="kpi-val">0</span><span class="kpi-label">Falhas de Código</span></div>
+        <div class="kpi evid"><span class="kpi-val">9</span><span class="kpi-label">Evidências (5 PNG + 4 JSON)</span></div>
+      </div>
+
+      <div class="callout">
+        <strong>Aprovado na Rodada 03 — Carteira Multiativos Real (6 ativos, 0 erros de código):</strong>
+        Validados ao vivo: JWT com <code>"sub":"7007"</code>, <strong>3 ações da B3</strong> (<code>ITUB4</code> +13,00%, <code>VALE3</code> -8,58% provando resultado negativo, <code>PETR4</code> +12,24%), <strong>3 títulos de Renda Fixa</strong> cobrindo os indexadores reais do Banco Central (<code>CDI</code> série <code>12</code>, <code>IPCA</code> série <code>433</code> e <code>Prefixado</code>), Patrimônio consolidado de <strong>R$ 12.833,37</strong> (+2,00%), Distribuição somando exatamente <strong>100,00%</strong>, Desempenho nos <strong>5 períodos</strong> sem aviso parcial, proteção anti-IDOR (<code>404</code>), validações <code>400</code> (incluindo data futura), limpeza completa (<code>8× 204</code>) e não regressão em <code>Mercado</code> e <code>Relatorio</code>.
+      </div>
+
+      <div class="callout warn">
+        <strong>Observações transparentes da Rodada 03:</strong>
+        (1) <strong>Plano gratuito Brapi:</strong> <code>PETR4</code>, <code>VALE3</code> e <code>ITUB4</code> funcionaram com cotações e séries históricas completas; <code>MXRF11</code> e <code>BOVA11</code> seguem bloqueados com <code>401/403</code> na Brapi (tratado com HTTP <code>503</code> seguro pela API).
+        (2) <strong>Capturas Swagger UI:</strong> na reconexão do Chrome na Rodada 03 houve <em>timeout</em> aguardando o diálogo <em>"Allow remote debugging?"</em>; foram anexadas as 5 capturas da Swagger UI coletadas hoje na mesma build da API, somadas aos <strong>4 payloads JSON frescos</strong> gerados nesta rodada em <code>payloads/</code>.
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Payloads JSON reais coletados nesta rodada (<code>payloads/</code>)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Arquivo de evidência</th>
+              <th>Endpoint validado</th>
+              <th>Principais valores reais comprovados</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="payloads/resumo-consolidado.json"><code>payloads/resumo-consolidado.json</code></a></td>
+              <td><code>GET /Portifolio/Resumo</code></td>
+              <td>Patrimônio <strong>R$ 12.833,37</strong> · Investido <strong>R$ 12.582,00</strong> · Resultado <strong>+R$ 251,37 (+2,00%)</strong> · 6 ativos</td>
+            </tr>
+            <tr>
+              <td><a href="payloads/distribuicao.json"><code>payloads/distribuicao.json</code></a></td>
+              <td><code>GET /Portifolio/Distribuicao</code></td>
+              <td>6 ativos ordenados por saldo: <code>39,66% + 23,80% + 15,84% + 8,98% + 8,55% + 3,17% = 100,00%</code></td>
+            </tr>
+            <tr>
+              <td><a href="payloads/meus-ativos.json"><code>payloads/meus-ativos.json</code></a></td>
+              <td><code>GET /Portifolio/MeusAtivos</code></td>
+              <td>4 grupos na ordem fixa (<code>Acoes</code>: 3 itens; <code>Fiis</code>: 0; <code>Etfs</code>: 0; <code>RendaFixa</code>: 3 itens com CDI, IPCA e Prefixado)</td>
+            </tr>
+            <tr>
+              <td><a href="payloads/desempenho-desde-inicio.json"><code>payloads/desempenho-desde-inicio.json</code></a></td>
+              <td><code>GET /Portifolio/Desempenho?periodo=DesdeInicio</code></td>
+              <td><code>maiorAltaPercentual: +4,91%</code> · <code>maiorQuedaPercentual: -1,62%</code> · <code>volatilidadePercentual: 5,48%</code> · <code>avisoParcial: false</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. Detalhamento dos cenários (Rodada 03)</h2>
+      <div class="filters">
+        <button class="filter-btn active" data-filter="todos">Todos (11)</button>
+        <button class="filter-btn" data-filter="passou">Passaram (10)</button>
+        <button class="filter-btn" data-filter="obs">Com Observação (1)</button>
+        <span class="filter-count" id="filter-count">Exibindo 11 de 11 cenários</span>
+      </div>
+
+      <article class="scenario-card" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group"><span class="scenario-id">CEN-01</span><h3>Swagger UI (12 endpoints) + bloqueio sem JWT (CA-01)</h3></div>
+          <div><span class="badge badge-prio">CA-01</span> <span class="badge badge-passou">Passou</span></div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box"><h4>Esperado</h4><p>12 endpoints em <code>Portifolio</code> e <code>401</code> sem Bearer.</p></div>
+          <div class="compare-box obs"><h4>Observado</h4><p><code>GET /Portifolio/Resumo</code> sem token → HTTP <code>401</code>; login do Usuário A (<code>id: 7007</code>) emitiu JWT com <code>"sub":"7007"</code>.</p></div>
+        </div>
+        <div class="gallery">
+          <figure><img src="imagens/cen01-swagger-visao-geral.png" alt="Visão geral Swagger UI"><figcaption><span>Visão geral Swagger</span><span>cen01</span></figcaption></figure>
+          <figure><img src="imagens/cen02-swagger-12-endpoints-portifolio.png" alt="12 endpoints Portifolio"><figcaption><span>12 endpoints Portifolio</span><span>cen02</span></figcaption></figure>
+          <figure><img src="imagens/cen03-swagger-resumo-401-sem-token.png" alt="401 sem token"><figcaption><span>Sem token → 401</span><span>cen03</span></figcaption></figure>
+          <figure><img src="imagens/cen04-swagger-schemas-post-rv-rf.png" alt="Schemas POST RV e RF"><figcaption><span>Schemas POST RV/RF</span><span>cen04</span></figcaption></figure>
+          <figure><img src="imagens/cen05-swagger-schemas-desempenho-meusativos.png" alt="Schemas Desempenho e MeusAtivos"><figcaption><span>Schemas GET</span><span>cen05</span></figcaption></figure>
+        </div>
+      </article>
+
+      <article class="scenario-card" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group"><span class="scenario-id">CEN-02</span><h3>Estado de carteira vazia (CA-18)</h3></div>
+          <div><span class="badge badge-prio">CA-18</span> <span class="badge badge-passou">Passou</span></div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box"><h4>Esperado</h4><p>HTTP <code>200</code> com <code>carteiraVazia: true</code> e totais zerados nos 4 endpoints.</p></div>
+          <div class="compare-box obs"><h4>Observado</h4><p><code>Resumo</code>, <code>Distribuicao</code>, <code>MeusAtivos</code> e <code>Desempenho</code> retornaram <code>200</code> com <code>carteiraVazia: true</code>.</p></div>
+        </div>
+      </article>
+
+      <article class="scenario-card" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group"><span class="scenario-id">CEN-03</span><h3>Compras multiativos B3 (PETR4 fracionária + VALE3 + ITUB4) e histórico (CA-03, CA-04, CA-08)</h3></div>
+          <div><span class="badge badge-prio">CA-03 · CA-04 · CA-08</span> <span class="badge badge-passou">Passou</span></div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box"><h4>Esperado</h4><p>Persistir compras fracionárias e múltiplas ações retornando <code>201</code> e listando em <code>GET /Transacoes</code>.</p></div>
+          <div class="compare-box obs"><h4>Observado</h4><p><code>PETR4</code> (<code>10,5</code> + <code>4,5</code>), <code>VALE3</code> (<code>20 × 60</code>) e <code>ITUB4</code> (<code>30 × 34</code>) criados com HTTP <code>201</code> e listados em <code>GET /Transacoes</code> (<code>200</code>).</p></div>
+        </div>
+      </article>
+
+      <article class="scenario-card" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group"><span class="scenario-id">CEN-04</span><h3>Venda parcial, validações 400 (saldo, qtd 0, data futura, exclusão retroativa) e edição (CA-05, CA-06, CA-07)</h3></div>
+          <div><span class="badge badge-prio">CA-05 · CA-06 · CA-07</span> <span class="badge badge-passou">Passou</span></div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box"><h4>Esperado</h4><p>Aceitar venda parcial (<code>201</code>) e edição consistente (<code>200</code>); recusar entradas inválidas e exclusão retroativa com <code>400</code>.</p></div>
+          <div class="compare-box obs"><h4>Observado</h4><p>Venda parcial → <code>201</code>; venda de <code>50</code> → <code>400</code>; qtd <code>0</code> → <code>400</code>; data futura <code>2027-01-15</code> → <code>400</code>; exclusão retroativa → <code>400</code>; edição <code>PUT</code> → <code>200</code> (PM recalculado para <code>R$ 36,20</code>).</p></div>
+        </div>
+      </article>
+
+      <article class="scenario-card" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group"><span class="scenario-id">CEN-05</span><h3>Isolamento anti-IDOR entre Usuário A (7007) e Usuário B (7008) (CA-02)</h3></div>
+          <div><span class="badge badge-prio">CA-02</span> <span class="badge badge-passou">Passou</span></div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box"><h4>Esperado</h4><p>Usuário B bloqueado ao tentar alterar ou excluir registro do Usuário A.</p></div>
+          <div class="compare-box obs"><h4>Observado</h4><p><code>PUT</code> e <code>DELETE</code> com token B retornaram HTTP <code>404</code>; <code>Resumo</code> do Usuário B permaneceu <code>carteiraVazia: true</code>.</p></div>
+        </div>
+      </article>
+
+      <article class="scenario-card" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group"><span class="scenario-id">CEN-06</span><h3>Renda Fixa real com 3 indexadores (CDI SGS 12, IPCA SGS 433 e Prefixado) (CA-09, CA-10, CA-11)</h3></div>
+          <div><span class="badge badge-prio">CA-09 · CA-10 · CA-11</span> <span class="badge badge-passou">Passou</span></div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box"><h4>Esperado</h4><p>Cadastrar os 3 indexadores (<code>201</code>), editar (<code>200</code>), rejeitar inválido (<code>400</code>) e calcular saldo real via Banco Central.</p></div>
+          <div class="compare-box obs"><h4>Observado</h4><p><code>CDB 110% CDI</code>: <code>5.000,00 → 5.090,17</code> (+1,80%); <code>Tesouro IPCA+ 6%</code>: <code>3.000,00 → 3.054,31</code> (+1,81%); <code>Tesouro Prefixado 12,5%</code>: <code>2.000,00 → 2.032,99</code> (+1,65%); título inválido → <code>400</code>.</p></div>
+        </div>
+      </article>
+
+      <article class="scenario-card" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group"><span class="scenario-id">CEN-07</span><h3>Resumo patrimonial e Distribuição com 6 ativos reais (CA-12, CA-13)</h3></div>
+          <div><span class="badge badge-prio">CA-12 · CA-13</span> <span class="badge badge-passou">Passou</span></div>
+        </div>
+        <pre>Resumo (HTTP 200): Patrimonio=12833.37 | Investido=12582.00 | Resultado=+251.37 (+2.00%) | 6 ativos | avisoParcial=false
+Distribuicao (HTTP 200): RF-3 39.66% + RF-5 23.80% + RF-4 15.84% + ITUB4 8.98% + VALE3 8.55% + PETR4 3.17% = 100.00%</pre>
+      </article>
+
+      <article class="scenario-card" data-status="obs">
+        <div class="scenario-header">
+          <div class="scenario-title-group"><span class="scenario-id">CEN-08</span><h3>Meus ativos (4 listas fixas) + resultados positivo e negativo (CA-16, CA-17)</h3></div>
+          <div><span class="badge badge-prio">CA-16 · CA-17</span> <span class="badge badge-obs">Passou c/ Obs.</span></div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box"><h4>Esperado</h4><p>4 listas na ordem <code>Acoes → Fiis → Etfs → RendaFixa</code> com lucros e prejuízos corretos.</p></div>
+          <div class="compare-box warn"><h4>Observado</h4><p>Ordem exata confirmada: <code>Acoes</code> com <code>ITUB4</code> (+13,00%), <code>VALE3</code> (<strong>-8,58%</strong>, resultado negativo validado!) e <code>PETR4</code> (+12,24%); <code>RendaFixa</code> com 3 títulos. <code>MXRF11</code> e <code>BOVA11</code> seguem barrados pelo plano free Brapi (<code>503</code> tratado sem <code>500</code>).</p></div>
+        </div>
+      </article>
+
+      <article class="scenario-card" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group"><span class="scenario-id">CEN-09</span><h3>Desempenho nos 5 períodos com carteira multiativos + período inválido (CA-14, CA-15)</h3></div>
+          <div><span class="badge badge-prio">CA-14 · CA-15</span> <span class="badge badge-passou">Passou</span></div>
+        </div>
+        <pre>1M (HTTP 200):          maiorAlta=+0.86% | maiorQueda=-1.62% | volatilidade=5.65% | avisoParcial=false
+3M/6M/12M/DesdeInicio:  maiorAlta=+4.91% | maiorQueda=-1.62% | volatilidade=5.48% | avisoParcial=false
+periodo=2A:             HTTP 400 ("Período inválido. Use: DesdeInicio, 1M, 3M, 6M ou 12M.")</pre>
+      </article>
+
+      <article class="scenario-card" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group"><span class="scenario-id">CEN-10</span><h3>Limpeza completa via <code>DELETE</code> (8 registros) e retorno a carteira vazia</h3></div>
+          <div><span class="badge badge-prio">CA-05 · CA-10</span> <span class="badge badge-passou">Passou</span></div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box"><h4>Esperado</h4><p>8 exclusões retornando HTTP <code>204</code> e portfólio voltando a <code>carteiraVazia: true</code>.</p></div>
+          <div class="compare-box obs"><h4>Observado</h4><p>8× HTTP <code>204 No Content</code> e <code>GET /Portifolio/Resumo</code> retornou <code>200</code> com <code>carteiraVazia: true</code>.</p></div>
+        </div>
+      </article>
+
+      <article class="scenario-card" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group"><span class="scenario-id">CEN-11</span><h3>Não regressão em Mercado e Relatório (CA-20)</h3></div>
+          <div><span class="badge badge-prio">CA-20</span> <span class="badge badge-passou">Passou</span></div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box"><h4>Esperado</h4><p>Endpoints existentes respondem <code>200 OK</code> sem regressão.</p></div>
+          <div class="compare-box obs"><h4>Observado</h4><p><code>/Mercado/Indicadores</code>, <code>/Mercado/Destaques</code> e <code>/Relatorio/UltimoRelatorio</code> retornaram HTTP <code>200 OK</code>.</p></div>
+        </div>
+      </article>
+
+      <div class="empty-msg" id="empty-msg">Nenhum cenário encontrado para este filtro.</div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-inner">
+      <div class="lightbox-bar">
+        <strong id="lightbox-caption">Captura</strong>
+        <button class="lightbox-close" id="lightbox-close">Fechar (Esc)</button>
+      </div>
+      <img id="lightbox-img" src="" alt="">
+    </div>
+  </div>
+
+  <footer>
+    Invex Money · Demanda INV-003 · Relatório de Validação por Navegação e E2E Multiativos (Rodada 03 — 18/12/2026)
+  </footer>
+
+  <script>
+    const btns = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.scenario-card');
+    const countEl = document.getElementById('filter-count');
+    const emptyEl = document.getElementById('empty-msg');
+
+    btns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        btns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filtro = btn.dataset.filter;
+        let visiveis = 0;
+        cards.forEach(card => {
+          const mostrar = filtro === 'todos' || card.dataset.status === filtro;
+          card.classList.toggle('hidden', !mostrar);
+          if (mostrar) visiveis++;
+        });
+        countEl.textContent = `Exibindo ${visiveis} de ${cards.length} cenários`;
+        emptyEl.style.display = visiveis === 0 ? 'block' : 'none';
+      });
+    });
+
+    const lightbox = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightbox-img');
+    const lbCap = document.getElementById('lightbox-caption');
+    const lbClose = document.getElementById('lightbox-close');
+
+    document.querySelectorAll('figure img').forEach(img => {
+      img.addEventListener('click', () => {
+        lbImg.src = img.src;
+        lbImg.alt = img.alt;
+        lbCap.textContent = img.alt;
+        lightbox.classList.add('open');
+      });
+    });
+
+    const fechar = () => lightbox.classList.remove('open');
+    lbClose.addEventListener('click', fechar);
+    lightbox.addEventListener('click', e => { if (e.target === lightbox) fechar(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
+  </script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 using Invex.Repository;
 using Invex.Repository.Context;
+using Invex.Repository.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Invex.Application;
 using Invex.Application.Interfaces;
@@ -47,6 +48,10 @@ builder.Services.AddScoped<IMercadoApplication, MercadoApplication>();
 builder.Services.AddScoped<IAIService, AIService>();
 builder.Services.AddScoped<IRelatorioApplication, RelatorioApplication>();
 builder.Services.AddScoped<IRelatorioReposirory, RelatorioRepository>();
+
+// Add servico de Portfólio
+builder.Services.AddScoped<IPortifolioRepository, PortifolioRepository>();
+builder.Services.AddScoped<IPortifolioApplication, PortifolioApplication>();
 
 builder.Services.AddControllers();
 

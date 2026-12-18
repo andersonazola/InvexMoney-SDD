@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INV-003 · Relatório de Validação por Navegação Swagger e E2E — Invex Money</title>
+  <style>
+    :root {
+      --fundo: #F3F6FB;
+      --superficie: #FFFFFF;
+      --azul: #1D5AA6;
+      --azul-escuro: #0B2545;
+      --azul-suave: #E4EEF9;
+      --laranja: #E86A17;
+      --laranja-escuro: #C2510C;
+      --laranja-suave: #F8E4D2;
+      --ouro: #FFB86B;
+      --coral: #C43C2C;
+      --coral-suave: #FDECEC;
+      --verde: #166534;
+      --verde-suave: #DCFCE7;
+      --amarelo: #854D0E;
+      --amarelo-suave: #FEF9C3;
+      --cinza-badge: #475569;
+      --cinza-suave: #E2E8F0;
+      --tinta: #1B2430;
+      --tinta-suave: #5B6775;
+      --linha: #D7E2F0;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--fundo);
+      color: var(--tinta);
+      line-height: 1.55;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--azul-escuro), var(--azul));
+      color: #F4F8FF;
+      padding: 28px 20px;
+      border-bottom: 4px solid var(--laranja);
+    }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+    .brand {
+      display: inline-block;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--ouro);
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    h1 { margin: 0 0 8px 0; font-size: clamp(1.5rem, 2.8vw, 2.15rem); line-height: 1.2; }
+    .subtitle { margin: 0; color: #C5D7F0; font-size: 0.98rem; }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px 18px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 0.88rem;
+      color: #E4EEF9;
+    }
+    .meta-grid strong { color: #FFFFFF; }
+
+    main { padding: 26px 0 56px; }
+    section {
+      background: var(--superficie);
+      border: 1px solid var(--linha);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 2px 10px rgba(11, 37, 69, 0.05);
+    }
+    h2 {
+      margin: 0 0 14px 0;
+      font-size: 1.28rem;
+      color: var(--azul-escuro);
+      border-bottom: 1px solid var(--linha);
+      padding-bottom: 8px;
+    }
+    h3 { margin: 0; font-size: 1.06rem; color: var(--tinta); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--fundo);
+      border: 1px solid var(--linha);
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .kpi-val { display: block; font-size: 1.9rem; font-weight: 800; line-height: 1.1; margin-bottom: 4px; }
+    .kpi-label { font-size: 0.8rem; font-weight: 600; color: var(--tinta-suave); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi.passou .kpi-val { color: var(--verde); }
+    .kpi.falhou .kpi-val { color: var(--coral); }
+    .kpi.bloqueado .kpi-val { color: var(--amarelo); }
+    .kpi.total .kpi-val { color: var(--azul); }
+    .kpi.evid .kpi-val { color: var(--laranja); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .badge-passou { background: var(--verde-suave); color: var(--verde); }
+    .badge-falhou { background: var(--coral-suave); color: var(--coral); }
+    .badge-bloqueado { background: var(--amarelo-suave); color: var(--amarelo); }
+    .badge-prio { background: var(--azul-suave); color: var(--azul-escuro); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--linha); vertical-align: top; }
+    th {
+      background: var(--fundo);
+      color: var(--azul-escuro);
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    tr:hover td { background: #F9FBFE; }
+    a { color: var(--azul); text-decoration: none; font-weight: 600; }
+    a:hover { text-decoration: underline; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+    .filter-btn {
+      border: 1px solid var(--linha);
+      background: var(--fundo);
+      color: var(--tinta);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .filter-btn:hover { border-color: var(--azul); color: var(--azul); }
+    .filter-btn.active { background: var(--azul); color: #FFFFFF; border-color: var(--azul); }
+    .filter-count { margin-left: auto; font-size: 0.85rem; color: var(--tinta-suave); font-weight: 600; }
+
+    .scenario-card {
+      border: 1px solid var(--linha);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      background: #FFFFFF;
+    }
+    .scenario-card.hidden { display: none; }
+    .scenario-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--linha);
+    }
+    .scenario-title-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .scenario-id { font-weight: 800; color: var(--azul-escuro); font-size: 1rem; }
+    .scenario-meta {
+      font-size: 0.84rem;
+      color: var(--tinta-suave);
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+    }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .compare-box {
+      background: var(--fundo);
+      border: 1px solid var(--linha);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+    }
+    .compare-box h4 {
+      margin: 0 0 6px 0;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--azul-escuro);
+    }
+    .compare-box.obs { background: #F4FBF6; border-color: #BBF7D0; }
+    .compare-box.obs h4 { color: var(--verde); }
+    .compare-box.err { background: var(--coral-suave); border-color: #FECACA; }
+    .compare-box.err h4 { color: var(--coral); }
+    .compare-box.warn { background: var(--amarelo-suave); border-color: #FDE68A; }
+    .compare-box.warn h4 { color: var(--amarelo); }
+
+    .tech-note {
+      font-size: 0.86rem;
+      background: #F8FAFC;
+      border-left: 3px solid var(--azul);
+      padding: 9px 12px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 12px;
+    }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.84em;
+      background: #EDF2F7;
+      padding: 1px 5px;
+      border-radius: 4px;
+      word-break: break-word;
+    }
+    pre {
+      margin: 8px 0 0 0;
+      padding: 10px 12px;
+      background: #0B1628;
+      color: #E2E8F0;
+      border-radius: 8px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.8rem;
+      overflow-x: auto;
+      line-height: 1.45;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    figure {
+      margin: 0;
+      border: 1px solid var(--linha);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--fundo);
+      display: flex;
+      flex-direction: column;
+    }
+    figure img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      object-position: top;
+      display: block;
+      cursor: zoom-in;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--linha);
+    }
+    figcaption {
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      color: var(--tinta-suave);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .callout {
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--linha);
+      background: var(--azul-suave);
+      color: var(--azul-escuro);
+      font-size: 0.92rem;
+      margin-top: 12px;
+    }
+    .callout.danger { background: var(--coral-suave); border-color: #FCA5A5; color: #7F1D1D; }
+    .callout.warn { background: var(--laranja-suave); border-color: var(--ouro); color: var(--tinta); }
+    ul { margin: 8px 0 0 0; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+
+    .empty-msg {
+      display: none;
+      text-align: center;
+      padding: 28px;
+      color: var(--tinta-suave);
+      background: var(--fundo);
+      border-radius: 12px;
+      border: 1px dashed var(--linha);
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 9999;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      max-width: 94vw;
+      max-height: 92vh;
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .lightbox-inner img {
+      max-width: 100%;
+      max-height: 78vh;
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid var(--linha);
+      background: #FFFFFF;
+    }
+    .lightbox-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.9rem; }
+    .lightbox-close {
+      background: var(--azul);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    footer { text-align: center; color: var(--tinta-suave); font-size: 0.84rem; padding: 16px 0 32px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <span class="brand">Invex Money · QA / Validação Integrada</span>
+      <h1>INV-003 · Relatório de Navegação Swagger UI e Validação E2E — Rodada 01</h1>
+      <p class="subtitle">Validação ao vivo dos 12 endpoints do backend de Portfólio (<code>Invex.Api</code> em <code>http://localhost:5038</code>), Swagger UI, SQL Server, Brapi e Banco Central.</p>
+      <div class="meta-grid">
+        <div><strong>Demanda:</strong> INV-003 · Backend da Tela de Portfólio</div>
+        <div><strong>Data da rodada:</strong> 18/12/2026 (Rodada 01)</div>
+        <div><strong>Ambiente:</strong> <code>http://localhost:5038/swagger</code> (Development)</div>
+        <div><strong>Testes unitários:</strong> <code>54/54</code> aprovados (<code>Invex.Application.Tests</code>)</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <h2>1. Resumo executivo da Rodada 01</h2>
+      <div class="kpi-grid">
+        <div class="kpi total"><span class="kpi-val">8</span><span class="kpi-label">Cenários E2E</span></div>
+        <div class="kpi passou"><span class="kpi-val">5</span><span class="kpi-label">Passaram</span></div>
+        <div class="kpi falhou"><span class="kpi-val">1</span><span class="kpi-label">Bug Crítico</span></div>
+        <div class="kpi bloqueado"><span class="kpi-val">2</span><span class="kpi-label">Bloqueados</span></div>
+        <div class="kpi evid"><span class="kpi-val">5</span><span class="kpi-label">Capturas Swagger</span></div>
+      </div>
+
+      <div class="callout danger">
+        <strong>Bloqueio crítico descoberto ao vivo (Bug pré-existente em <code>sp_ObterUsuarioPorEmail</code>):</strong>
+        O cadastro (<code>POST /Usuario/Cadastro</code> → <code>201</code>, <code>id: 7003</code>) e o login (<code>POST /Usuario/Login</code> → <code>200</code>) geram um JWT válido que passa pelo <code>[Authorize]</code> (comprovado em <code>GET /Mercado/Indicadores</code> → <code>200</code>), <strong>porém a claim <code>"sub"</code> do token vem sempre como <code>"0"</code></strong>!
+        <br><br>
+        <strong>Causa raiz comprovada:</strong> A coluna PK da tabela <code>Usuarios</code> chama-se <code>UsuarioId</code>, mas a stored procedure legada <code>sp_ObterUsuarioPorEmail</code> (chamada em <code>UsuarioRepository.cs:L65</code>) não projeta <code>UsuarioId AS Id</code>. O Dapper deixa <code>usuario.Id = 0</code> e o <code>TokenService</code> emite <code>"sub":"0"</code>. Como <code>PortifolioController</code> é o primeiro controller da API a ler o ID do investidor autenticado, todas as chamadas autenticadas a <code>/Portifolio/*</code> foram recusadas corretamente com <code>401 "Usuário autenticado inválido."</code>.
+      </div>
+
+      <div class="callout">
+        <strong>O que funcionou 100% na Rodada 01:</strong>
+        <ul>
+          <li>Swagger UI carregou sem nenhum erro JS/página exibindo todos os <strong>12 endpoints</strong> do grupo <code>Portifolio</code> e todos os schemas Request/Response.</li>
+          <li>Proteção <code>[Authorize]</code> sem token validada ao vivo no Swagger e via HTTP (<code>GET /Portifolio/Resumo</code> → <code>401 Unauthorized</code>, <code>CA-01</code>).</li>
+          <li>Smoke test de não regressão em <code>POST /Usuario/Cadastro</code>, <code>POST /Usuario/Login</code>, <code>GET /Mercado/Indicadores</code> (Dólar <code>5.6807</code>, Selic <code>13.75%</code>, IPCA <code>4.82%</code>) e <code>GET /Mercado/Destaques</code> (<code>PETR4</code> <code>R$ 40,61</code>, <code>pregaoAberto: true</code>) passou 100% (<code>CA-20</code>).</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Matriz resumida de cenários</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Cenário</th>
+              <th>Critérios</th>
+              <th>Fluxo validado</th>
+              <th>Status</th>
+              <th>Evidência</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="#cen-01">CEN-01</a></td>
+              <td>Swagger / Contrato</td>
+              <td>Carga da Swagger UI e presença dos 12 endpoints em <code>Portifolio</code></td>
+              <td><span class="badge badge-passou">Passou</span></td>
+              <td><code>cen01</code>, <code>cen02</code></td>
+            </tr>
+            <tr>
+              <td><a href="#cen-02">CEN-02</a></td>
+              <td>CA-01</td>
+              <td><code>GET /Portifolio/Resumo</code> sem token Bearer no Swagger e via HTTP</td>
+              <td><span class="badge badge-passou">Passou</span></td>
+              <td><code>cen03</code> + HTTP <code>401</code></td>
+            </tr>
+            <tr>
+              <td><a href="#cen-03">CEN-03</a></td>
+              <td>CA-03, CA-09</td>
+              <td>Inspeção visual dos schemas <code>POST /Transacoes</code> e <code>POST /RendaFixa</code> no Swagger</td>
+              <td><span class="badge badge-passou">Passou</span></td>
+              <td><code>cen04</code></td>
+            </tr>
+            <tr>
+              <td><a href="#cen-04">CEN-04</a></td>
+              <td>CA-14, CA-16, CA-17</td>
+              <td>Inspeção dos parâmetros e schemas de <code>GET /Desempenho</code> e <code>GET /MeusAtivos</code></td>
+              <td><span class="badge badge-passou">Passou</span></td>
+              <td><code>cen05</code></td>
+            </tr>
+            <tr>
+              <td><a href="#cen-05">CEN-05</a></td>
+              <td>CA-20</td>
+              <td>Não regressão: Cadastro, Login, <code>/Mercado/Indicadores</code> e <code>/Mercado/Destaques</code></td>
+              <td><span class="badge badge-passou">Passou</span></td>
+              <td>HTTP <code>201</code> / <code>200</code></td>
+            </tr>
+            <tr>
+              <td><a href="#cen-06">CEN-06</a></td>
+              <td>CA-01, CA-02, CA-18</td>
+              <td>Autenticação real com JWT em <code>/Portifolio/Resumo</code> (identificação do usuário via <code>sub</code>)</td>
+              <td><span class="badge badge-falhou">Falhou (Bug)</span></td>
+              <td>JWT <code>"sub":"0"</code> → HTTP <code>401</code></td>
+            </tr>
+            <tr>
+              <td><a href="#cen-07">CEN-07</a></td>
+              <td>CA-02 a CA-11</td>
+              <td>CRUD real de Transações B3 + Renda Fixa + anti-IDOR nas 11 stored procedures</td>
+              <td><span class="badge badge-bloqueado">Bloqueado</span></td>
+              <td>Bloqueado por <code>CEN-06</code> (coberto em unitários)</td>
+            </tr>
+            <tr>
+              <td><a href="#cen-08">CEN-08</a></td>
+              <td>CA-12 a CA-19</td>
+              <td>Consultas reais (Resumo, Distribuição, 4 listas, Desempenho 5 períodos + Achado 5 Brapi)</td>
+              <td><span class="badge badge-bloqueado">Bloqueado</span></td>
+              <td>Bloqueado por <code>CEN-06</code> (coberto em unitários)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. Detalhamento dos cenários e evidências</h2>
+      <div class="filters">
+        <button class="filter-btn active" data-filter="todos">Todos (8)</button>
+        <button class="filter-btn" data-filter="passou">Passaram (5)</button>
+        <button class="filter-btn" data-filter="falhou">Falharam (1)</button>
+        <button class="filter-btn" data-filter="bloqueado">Bloqueados (2)</button>
+        <span class="filter-count" id="filter-count">Exibindo 8 de 8 cenários</span>
+      </div>
+
+      <article class="scenario-card" id="cen-01" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group">
+            <span class="scenario-id">CEN-01</span>
+            <h3>Navegação Swagger UI — Visão geral e exposição dos 12 endpoints de Portfólio</h3>
+          </div>
+          <div>
+            <span class="badge badge-prio">Contrato REST</span>
+            <span class="badge badge-passou">Passou</span>
+          </div>
+        </div>
+        <div class="scenario-meta">
+          <span><strong>URL:</strong> <code>http://localhost:5038/swagger/index.html</code></span>
+          <span><strong>Viewport:</strong> 1366×900 (Chrome)</span>
+          <span><strong>Console:</strong> 0 erros JS</span>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>Esperado</h4>
+            <p>Swagger UI carrega sem erros exibindo os 5 controllers legados intactos e o novo grupo <code>Portifolio</code> com exatamente os 12 endpoints planejados em <code>06-plan.md</code>.</p>
+          </div>
+          <div class="compare-box obs">
+            <h4>Observado</h4>
+            <p>OpenAPI <code>Invex.Api 1.0 (OAS 3.0)</code> carregado com 0 erros de página. Grupo <code>Portifolio</code> exibe todos os 12 endpoints: <code>Resumo</code>, <code>Distribuicao</code>, <code>Desempenho</code>, <code>MeusAtivos</code>, <code>Transacoes</code> (GET/POST/PUT/DELETE) e <code>RendaFixa</code> (GET/POST/PUT/DELETE).</p>
+          </div>
+        </div>
+        <div class="gallery">
+          <figure>
+            <img src="imagens/cen01-swagger-visao-geral.png" alt="Visão geral do Swagger UI">
+            <figcaption><span>Visão geral Swagger UI</span><span>cen01</span></figcaption>
+          </figure>
+          <figure>
+            <img src="imagens/cen02-swagger-12-endpoints-portifolio.png" alt="Grupo Portifolio com 12 endpoints">
+            <figcaption><span>12 endpoints de Portifolio</span><span>cen02</span></figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="scenario-card" id="cen-02" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group">
+            <span class="scenario-id">CEN-02</span>
+            <h3>Proteção JWT sem token em <code>GET /Portifolio/Resumo</code> (CA-01)</h3>
+          </div>
+          <div>
+            <span class="badge badge-prio">CA-01 · Segurança</span>
+            <span class="badge badge-passou">Passou</span>
+          </div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>Esperado</h4>
+            <p>Requisição sem header <code>Authorization: Bearer</code> deve ser bloqueada com HTTP <code>401 Unauthorized</code> sem expor nenhum dado.</p>
+          </div>
+          <div class="compare-box obs">
+            <h4>Observado</h4>
+            <p>Tanto pelo botão "Execute" no Swagger UI quanto via HTTP direto, a API respondeu <strong>HTTP 401</strong> com <code>www-authenticate: Bearer</code> e corpo vazio (<code>content-length: 0</code>).</p>
+          </div>
+        </div>
+        <div class="gallery">
+          <figure>
+            <img src="imagens/cen03-swagger-resumo-401-sem-token.png" alt="Swagger retornando 401 sem token">
+            <figcaption><span>Execução sem token → 401</span><span>cen03</span></figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="scenario-card" id="cen-03" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group">
+            <span class="scenario-id">CEN-03</span>
+            <h3>Schemas de entrada e saída de <code>POST /Transacoes</code> e <code>POST /RendaFixa</code></h3>
+          </div>
+          <div>
+            <span class="badge badge-prio">CA-03 · CA-09 · RN-15</span>
+            <span class="badge badge-passou">Passou</span>
+          </div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>Esperado</h4>
+            <p>Expor exclusivamente DTOs (nunca entidades) com campos de ticker/categoria/quantidade/preço para RV e título/tipo/indexador/taxa/datas para RF.</p>
+          </div>
+          <div class="compare-box obs">
+            <h4>Observado</h4>
+            <p>DTOs <code>TransacaoRendaVariavelRequest/Response</code> e <code>AplicacaoRendaFixaRequest/Response</code> exibidos exatamente conforme contrato do <code>06-plan.md</code>, sem expor <code>UsuarioId</code> nem entidades de domínio.</p>
+          </div>
+        </div>
+        <div class="gallery">
+          <figure>
+            <img src="imagens/cen04-swagger-schemas-post-rv-rf.png" alt="Schemas POST Transacoes e RendaFixa">
+            <figcaption><span>Schemas POST RV e RF</span><span>cen04</span></figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="scenario-card" id="cen-04" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group">
+            <span class="scenario-id">CEN-04</span>
+            <h3>Parâmetros e schemas de <code>GET /Desempenho</code> e <code>GET /MeusAtivos</code></h3>
+          </div>
+          <div>
+            <span class="badge badge-prio">CA-14 · CA-16 · CA-17</span>
+            <span class="badge badge-passou">Passou</span>
+          </div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>Esperado</h4>
+            <p><code>Desempenho</code> expõe query <code>periodo</code> e métricas da carteira inteira; <code>MeusAtivos</code> expõe <code>verTodos</code> (default <code>false</code>), <code>categoria</code> e estrutura agrupada com <code>totalItens</code> e <code>possuiMais</code>.</p>
+          </div>
+          <div class="compare-box obs">
+            <h4>Observado</h4>
+            <p>Todos os parâmetros de query e campos de resposta (<code>maiorAltaPercentual</code>, <code>maiorQuedaPercentual</code>, <code>volatilidadePercentual</code>, <code>grupos</code>, <code>possuiAvisoParcial</code>, <code>avisos</code>) conferem 100% no Swagger.</p>
+          </div>
+        </div>
+        <div class="gallery">
+          <figure>
+            <img src="imagens/cen05-swagger-schemas-desempenho-meusativos.png" alt="Schemas Desempenho e MeusAtivos">
+            <figcaption><span>Parâmetros e schemas GET</span><span>cen05</span></figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="scenario-card" id="cen-05" data-status="passou">
+        <div class="scenario-header">
+          <div class="scenario-title-group">
+            <span class="scenario-id">CEN-05</span>
+            <h3>Smoke test de não regressão em Login, Cadastro e Mercado (CA-20)</h3>
+          </div>
+          <div>
+            <span class="badge badge-prio">CA-20 · Regressão</span>
+            <span class="badge badge-passou">Passou</span>
+          </div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>Esperado</h4>
+            <p>Rotas legadas de Cadastro, Login, Indicadores e Destaques continuam operando sem regressão.</p>
+          </div>
+          <div class="compare-box obs">
+            <h4>Observado</h4>
+            <p><code>POST /Usuario/Cadastro</code> → <code>201</code> (<code>id: 7003</code>); <code>POST /Usuario/Login</code> → <code>200</code>; <code>GET /Mercado/Indicadores</code> → <code>200</code> (Dólar 5,6807, Selic 13,75%, IPCA 4,82%); <code>GET /Mercado/Destaques</code> → <code>200</code> (<code>PETR4</code> R$ 40,61, pregão aberto).</p>
+          </div>
+        </div>
+        <div class="tech-note">
+          Observação secundária verificada ao vivo: em <code>GET /Mercado/Indicadores</code>, o indicador <code>IBOV</code> retornou <code>disponivel: false</code> (comportamento já esperado em caso de limite de plano Brapi para <code>^BVSP</code>, sem derrubar os demais indicadores).
+        </div>
+      </article>
+
+      <article class="scenario-card" id="cen-06" data-status="falhou">
+        <div class="scenario-header">
+          <div class="scenario-title-group">
+            <span class="scenario-id">CEN-06</span>
+            <h3>BUG CRÍTICO — JWT gerado no Login emite <code>"sub":"0"</code> e bloqueia <code>/Portifolio/*</code></h3>
+          </div>
+          <div>
+            <span class="badge badge-prio">CA-01 · CA-02 · Crítico</span>
+            <span class="badge badge-falhou">Falhou (Bug)</span>
+          </div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>Esperado</h4>
+            <p>Após cadastrar Usuário A (<code>id: 7003</code>) e logar em <code>POST /Usuario/Login</code>, o JWT deve trazer <code>"sub":"7003"</code> e <code>GET /Portifolio/Resumo</code> deve responder HTTP <code>200</code> com <code>carteiraVazia: true</code>.</p>
+          </div>
+          <div class="compare-box err">
+            <h4>Observado</h4>
+            <p><code>GET /Portifolio/Resumo</code> retornou HTTP <code>401</code> com <code>{"mensagem":"Usuário autenticado inválido."}</code>. Ao decodificar o JWT real emitido pelo login, constatou-se <strong><code>"sub":"0"</code></strong>!</p>
+          </div>
+        </div>
+        <pre>JWT Payload decodificado do login real (Usuário A, id real = 7003):
+{"sub":"0","email":"qa.inv003.a.20261218150033@teste.local","jti":"cf11dc25-a922-443a-9ab3-eb885b71b63c","exp":1797620745,"iss":"Invex.Api","aud":"Invex.App"}</pre>
+        <div class="tech-note" style="margin-top:12px;">
+          <strong>Causa raiz (bug pré-existente no módulo de Login):</strong> Em <code>InvexMoney-API/src/Invex.Repository/UsuarioRepository.cs:L63-L73</code>, <code>ObterPorEmail</code> chama <code>sp_ObterUsuarioPorEmail</code>. A tabela <code>Usuarios</code> nomeia a chave primária como <code>UsuarioId</code> (<code>UsuarioConfiguration.cs:L13</code>), mas a entidade <code>Usuario</code> usa a propriedade <code>Id</code>. Como <code>sp_ObterUsuarioPorEmail</code> não faz <code>UsuarioId AS Id</code> (ao contrário de <code>UsuarioRepository.Obter:L78</code>), o Dapper deixa <code>usuario.Id = 0</code> e o <code>TokenService</code> grava <code>"sub":"0"</code>.
+          <br><strong>Correção sugerida:</strong> Ajustar <code>sp_ObterUsuarioPorEmail</code> (via migration EF Core com <code>CREATE OR ALTER PROCEDURE</code>) para retornar <code>SELECT UsuarioId AS Id, Nome, Email, Senha, DataCriacao FROM Usuarios WHERE Email = @Email</code>.
+        </div>
+      </article>
+
+      <article class="scenario-card" id="cen-07" data-status="bloqueado">
+        <div class="scenario-header">
+          <div class="scenario-title-group">
+            <span class="scenario-id">CEN-07</span>
+            <h3>CRUD real de Transações B3 + Renda Fixa + anti-IDOR nas 11 stored procedures</h3>
+          </div>
+          <div>
+            <span class="badge badge-prio">CA-02 a CA-11</span>
+            <span class="badge badge-bloqueado">Bloqueado por CEN-06</span>
+          </div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>Esperado</h4>
+            <p>Executar <code>POST/GET/PUT/DELETE</code> reais em <code>/Portifolio/Transacoes</code> e <code>/Portifolio/RendaFixa</code> com Usuário A e validar bloqueio <code>404</code> com Usuário B.</p>
+          </div>
+          <div class="compare-box warn">
+            <h4>Observado na Rodada 01</h4>
+            <p>Bloqueado no ambiente ao vivo pelo bug <code>"sub":"0"</code> em <code>CEN-06</code> (todas as chamadas autenticadas em <code>/Portifolio/*</code> foram barradas com <code>401</code> antes de acessar as stored procedures). Lógica de aplicação permanece 100% verde nos 54 testes unitários; reexecutar na <strong>Rodada 02</strong> assim que <code>sp_ObterUsuarioPorEmail</code> for corrigida.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="scenario-card" id="cen-08" data-status="bloqueado">
+        <div class="scenario-header">
+          <div class="scenario-title-group">
+            <span class="scenario-id">CEN-08</span>
+            <h3>Consultas reais (Resumo, Distribuição, 4 listas, Desempenho 5 períodos + Achado 5 Brapi)</h3>
+          </div>
+          <div>
+            <span class="badge badge-prio">CA-12 a CA-19</span>
+            <span class="badge badge-bloqueado">Bloqueado por CEN-06</span>
+          </div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box">
+            <h4>Esperado</h4>
+            <p>Validar consolidação real RV + RF com Brapi e séries SGS do Banco Central (<code>12</code> CDI, <code>11</code> Selic, <code>433</code> IPCA), 4 listas ordenadas e janelas <code>1M/3M/6M/12M/DesdeInicio</code>.</p>
+          </div>
+          <div class="compare-box warn">
+            <h4>Observado na Rodada 01</h4>
+            <p>Bloqueado no ambiente ao vivo pelo bug <code>"sub":"0"</code> em <code>CEN-06</code>. Será validado por completo na <strong>Rodada 02</strong> logo após a correção da <code>sp_ObterUsuarioPorEmail</code>.</p>
+          </div>
+        </div>
+      </article>
+
+      <div class="empty-msg" id="empty-msg">Nenhum cenário encontrado para este filtro.</div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-inner">
+      <div class="lightbox-bar">
+        <strong id="lightbox-caption">Captura</strong>
+        <button class="lightbox-close" id="lightbox-close">Fechar (Esc)</button>
+      </div>
+      <img id="lightbox-img" src="" alt="">
+    </div>
+  </div>
+
+  <footer>
+    Invex Money · Demanda INV-003 · Relatório de Validação por Navegação Swagger e E2E (Rodada 01 — 18/12/2026)
+  </footer>
+
+  <script>
+    const btns = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.scenario-card');
+    const countEl = document.getElementById('filter-count');
+    const emptyEl = document.getElementById('empty-msg');
+
+    btns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        btns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filtro = btn.dataset.filter;
+        let visiveis = 0;
+        cards.forEach(card => {
+          const mostrar = filtro === 'todos' || card.dataset.status === filtro;
+          card.classList.toggle('hidden', !mostrar);
+          if (mostrar) visiveis++;
+        });
+        countEl.textContent = `Exibindo ${visiveis} de ${cards.length} cenários`;
+        emptyEl.style.display = visiveis === 0 ? 'block' : 'none';
+      });
+    });
+
+    const lightbox = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightbox-img');
+    const lbCap = document.getElementById('lightbox-caption');
+    const lbClose = document.getElementById('lightbox-close');
+
+    document.querySelectorAll('figure img').forEach(img => {
+      img.addEventListener('click', () => {
+        lbImg.src = img.src;
+        lbImg.alt = img.alt;
+        lbCap.textContent = img.alt;
+        lightbox.classList.add('open');
+      });
+    });
+
+    const fechar = () => lightbox.classList.remove('open');
+    lbClose.addEventListener('click', fechar);
+    lightbox.addEventListener('click', e => { if (e.target === lightbox) fechar(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
+  </script>
+</body>
+</html>
